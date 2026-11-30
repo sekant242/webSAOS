@@ -63,6 +63,7 @@ const MODAL = {
         overlay.classList.add('closing');
         setTimeout(() => overlay.remove(), 160);
         this.stack = this.stack.filter(o => o !== overlay);
+        if (HOTKEYS && HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'modal') HOTKEYS.focusPop();
         resolve(val);
       };
       overlay._cancel = () => done(cancelValue);
@@ -96,6 +97,15 @@ const MODAL = {
 
       this.root().appendChild(overlay);
       this.stack.push(overlay);
+      // ТВ-контекст навигации по кнопкам диалога
+      if (HOTKEYS && HOTKEYS.focusEnabled()) {
+        HOTKEYS.focusPush({
+          name: 'modal',
+          container: overlay,
+          sel: '.modal-footer .btn',
+          onActivate: (el) => el.click(),
+        });
+      }
       setTimeout(() => {
         const inp = overlay.querySelector('.modal-input');
         const primary = overlay.querySelector('.btn.primary');

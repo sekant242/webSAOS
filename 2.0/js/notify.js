@@ -56,9 +56,20 @@ const NOTIFY = {
     // открытие центра = прочитано
     this.history.forEach(n => { n.read = true; });
     this.renderBadge();
+    if (HOTKEYS && HOTKEYS.focusEnabled()) {
+      HOTKEYS.focusPush({
+        name: 'notify',
+        container: this._center,
+        sel: '.nc-item',
+        onActivate: () => { this.hideCenter(); },
+      });
+    }
   },
 
-  hideCenter() { if (this._center) this._center.style.display = 'none'; },
+  hideCenter() {
+    if (this._center) this._center.style.display = 'none';
+    if (HOTKEYS && HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'notify') HOTKEYS.focusPop();
+  },
 
   renderCenter() {
     const list = document.getElementById('nc-list');

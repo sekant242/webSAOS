@@ -27,6 +27,20 @@ const TASKMAN = {
     this.render();
     this.stop();
     this._timer = setInterval(() => this.render(), 1000);
+    if (HOTKEYS && HOTKEYS.focusEnabled()) {
+      HOTKEYS.focusPush({
+        name: 'taskman',
+        container: OS.$('#tm-rows'),
+        sel: '.tm-row',
+        onActivate: (el) => { const id = el.querySelector('[data-act]').dataset.id; WM.restore(id); },
+      });
+    }
+  },
+
+  stop() {
+    clearInterval(this._timer);
+    this._timer = null;
+    if (HOTKEYS && HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'taskman') HOTKEYS.focusPop();
   },
 
   stop() {

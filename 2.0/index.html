@@ -185,14 +185,21 @@
     </div>
   </div>
 
-  <div class="cc-section">
-    <div class="cc-section-title">🖥 Система</div>
-    <div class="cc-row">
-      <button class="btn" onclick="WM.openBuiltin('win-settings')">⚙️ Настройки</button>
-      <button class="btn" onclick="WM.openBuiltin('win-taskman')">📈 Задачи</button>
-      <button class="btn" onclick="START.showHotkeys(event)">⌨ Клавиши</button>
+    <div class="cc-section">
+      <div class="cc-section-title">🖥 Система</div>
+      <div class="cc-slider-group">
+        <label>Устройство: <select id="cc-device" onchange="OS.setDevice(this.value)">
+          <option value="pc">ПК (мышь + клавиатура)</option>
+          <option value="phone">Телефон (сенсор)</option>
+          <option value="tv">ТВ (пульт, стрелки + Enter)</option>
+        </select></label>
+      </div>
+      <div class="cc-row">
+        <button class="btn" onclick="WM.openBuiltin('win-settings')">⚙️ Настройки</button>
+        <button class="btn" onclick="WM.openBuiltin('win-taskman')">📈 Задачи</button>
+        <button class="btn" onclick="START.showHotkeys(event)">⌨ Клавиши</button>
+      </div>
     </div>
-  </div>
 </div>
 
 <!-- ===================== Скрытые input'ы загрузки файлов ===================== -->
