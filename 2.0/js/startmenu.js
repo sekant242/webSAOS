@@ -38,19 +38,22 @@ const START = {
   // ------------------------------------------------------------------
   isOpen() { return OS.$('#start-menu').classList.contains('active'); },
 
+  /** @param {Event} [e] событие клика; у pointer-события есть pointerType ('touch' | 'mouse' | 'pen') */
   toggle(e) {
     if (e) e.stopPropagation();
-    if (this.isOpen()) this.close(); else this.open();
+    const byTouch = !!(e && e.pointerType === 'touch');
+    if (this.isOpen()) this.close(); else this.open(byTouch);
   },
 
-  open() {
+  open(byTouch) {
     OS.$('#start-menu').classList.add('active');
     OS.$('#start-search').value = '';
     this.render('');
     CC.hide();
     NOTIFY.hideCenter();
-    // Автофокус в поиск — только для мыши: на телефоне/планшете он поднимал экранную клавиатуру
-    setTimeout(() => UI.autoFocus(OS.$('#start-search')), 30);
+    // Автофокус в поиск — только для мыши/клавиатуры: на телефоне или при тапе пальцем
+    // он поднимал экранную клавиатуру (UI.autoFocus дополнительно сверяется с типом указателя)
+    setTimeout(() => UI.autoFocus(OS.$('#start-search'), byTouch), 30);
   },
 
   close() { OS.$('#start-menu').classList.remove('active'); },

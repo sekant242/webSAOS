@@ -398,10 +398,13 @@ const OS = {
   },
 
   // ------------------------------ PWA ------------------------------
-  /** Регистрация service worker'а (только по http(s); в 1.13 пытались регистрировать blob: URL — так нельзя) */
+  /** Регистрация service worker'а (только по http(s); в 1.13 пытались регистрировать blob: URL — так нельзя).
+   *  update() принудительно сверяет sw.js с сервером, минуя HTTP-кэш, чтобы обновления доходили сразу. */
   registerSW() {
     if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW: ', err));
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => { if (reg && typeof reg.update === 'function') reg.update().catch(() => undefined); })
+      .catch(err => console.warn('SW: ', err));
   },
 };
 
@@ -414,7 +417,11 @@ function saveProfile() {
 //  UI — контекстные меню и панели
 // ===========================================================================
 const UI = {
+  /** Тип последнего указателя ('mouse' | 'touch' | 'pen') — чтобы отличить тап пальцем от клика мышью на гибридных устройствах */
+  lastPointerType: '',
+
   init() {
+    document.addEventListener('pointerdown', e => { this.lastPointerType = e.pointerType || ''; }, true);
     document.addEventListener('click', e => {
       this.hideMenus();
       if (!e.target.closest('#taskbar-container')) START.close();
@@ -452,7 +459,17 @@ const UI = {
     return typeof window.matchMedia === 'function'
       && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   },
-  autoFocus(el) { if (el && this.canAutoFocus()) el.focus(); },
+  /**
+   * @param {HTMLElement} el        поле ввода
+   * @param {boolean}     [viaTouch] действие выполнено касанием (тап по кнопке) — даже при
+   *                             мышином основном указателе (ноутбук с сенсорным экраном) клавиатуру не поднимаем
+   */
+  autoFocus(el, viaTouch) {
+    if (!el) return;
+    if (viaTouch === true || this.lastPointerType === 'touch') return;
+    if (!this.canAutoFocus()) return;
+    el.focus();
+  },
 
   /**
    * Показать всплывающее меню из массива пунктов (без inline-onclick и без XSS).

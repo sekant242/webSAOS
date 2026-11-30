@@ -3,7 +3,7 @@
  * (В 1.13 воркер пытались регистрировать из blob: URL — браузеры это запрещают.)
  */
 'use strict';
-const CACHE = 'websaos-2.0-v1';
+const CACHE = 'websaos-2.0-v2';
 const PRECACHE = ['./', 'index.html', 'css/style.css', 'css/themes.css', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -24,8 +24,10 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // cache: 'no-cache' — всегда сверяемся с сервером (условный запрос), иначе браузерный
+  // HTTP-кэш мог бы отдать устаревшие js/css после обновления системы.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => {
         if (res && res.ok) {
           const copy = res.clone();
