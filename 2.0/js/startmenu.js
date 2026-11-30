@@ -49,7 +49,8 @@ const START = {
     this.render('');
     CC.hide();
     NOTIFY.hideCenter();
-    setTimeout(() => OS.$('#start-search').focus(), 30);
+    // Автофокус в поиск — только для мыши: на телефоне/планшете он поднимал экранную клавиатуру
+    setTimeout(() => UI.autoFocus(OS.$('#start-search')), 30);
   },
 
   close() { OS.$('#start-menu').classList.remove('active'); },

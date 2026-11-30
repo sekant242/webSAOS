@@ -443,6 +443,18 @@ const UI = {
   hideMenus() { OS.$$('.context-menu-base').forEach(m => { m.style.display = 'none'; }); },
 
   /**
+   * Можно ли программно фокусировать поле ввода при открытии панели/меню.
+   * На сенсорных устройствах (основной указатель — палец) автофокус в <input>
+   * поднимает экранную клавиатуру и закрывает половину интерфейса, поэтому
+   * фокусируемся только там, где есть мышь/точный указатель.
+   */
+  canAutoFocus() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  },
+  autoFocus(el) { if (el && this.canAutoFocus()) el.focus(); },
+
+  /**
    * Показать всплывающее меню из массива пунктов (без inline-onclick и без XSS).
    * @param {Event} e            событие (мышь/тач) — позиция меню
    * @param {Array}  items       [{ text, danger, disabled, onClick }] или 'sep'
