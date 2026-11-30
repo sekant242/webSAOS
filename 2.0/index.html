@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>WebSAOS 2.0</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#2b8cff" />
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/themes.css">
+</head>
+<body data-ctrl-pos="right" data-taskbar-pos="horizontal">
+
+<div id="toast-container"></div>
+<div id="snap-highlight"></div>
+
+<!-- ===================== Экран входа ===================== -->
+<div id="login-screen">
+  <div class="login-box">
+    <h2>WebSAOS <span class="ver">2.0</span></h2>
+    <p class="login-sub">Выберите профиль</p>
+    <div id="users-grid" class="users-grid"></div>
+    <hr />
+    <p class="login-link" onclick="OS.toggleNewUserForm()">+ Создать пользователя</p>
+    <div id="new-user-form" class="new-user-form">
+      <input type="text" id="new-u-name" placeholder="Имя профиля" maxlength="24">
+      <input type="text" id="new-u-icon" placeholder="Иконка" value="👤" maxlength="4" title="Эмодзи-иконка профиля">
+      <input type="password" id="new-u-pass" placeholder="Пароль (необязательно)">
+      <button class="btn primary" onclick="OS.createUser()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Контекстные меню ===================== -->
+<div id="context-menu" class="context-menu-base">
+  <div class="cm-item" onclick="DESK.createFolder()">📁 Создать папку</div>
+  <div class="cm-item" onclick="DESK.createUrlShortcut()">🌐 Создать ярлык (URL)</div>
+  <hr class="cm-sep" />
+  <div class="cm-item" onclick="WM.openBuiltin('win-terminal')">🔲 Терминал</div>
+  <div class="cm-item" onclick="WM.openBuiltin('win-file-manager')">📁 Файловый менеджер</div>
+  <div class="cm-item" onclick="WM.openBuiltin('win-taskman')">📈 Менеджер задач</div>
+  <hr class="cm-sep" />
+  <div class="cm-item" onclick="OS.pickWallpaper()">🖼 Установить обои</div>
+  <div class="cm-item" onclick="CC.toggle(event)">🎛 Кастомизация интерфейса</div>
+  <div class="cm-item" onclick="WM.openBuiltin('win-settings')">⚙️ Настройки системы</div>
+</div>
+
+<div id="icon-context-menu" class="context-menu-base"></div>
+
+<div id="widget-context-menu" class="context-menu-base">
+  <div class="cm-item" id="wcm-focus">🔍 Переключить на окно</div>
+  <div class="cm-item" id="wcm-max">🔲 На весь экран</div>
+  <div class="cm-item" id="wcm-close" style="color:var(--danger)">✕ Закрыть окно</div>
+</div>
+
+<!-- ===================== Рабочий стол и виджеты ===================== -->
+<div id="desktop" class="desktop"></div>
+<div id="desktop-icons" class="desktop-icons"></div>
+
+<div id="clock-widget" style="left: 100px; top: 100px; display: none;">
+  <div id="clock-time">00:00</div>
+  <div id="clock-date">01.01.2026</div>
+</div>
+
+<div id="windows-widget">
+  <div class="ww-drag-handle" title="Перетащить док">⋮⋮</div>
+  <div class="ww-icon" onclick="WM.openBuiltin('win-ww-settings')" title="Настройки дока">⚙️</div>
+  <div id="ww-icons-container" class="ww-icons-container"></div>
+</div>
+
+<div id="storage-widget" onclick="OS.showStorageInfo()" title="Занято хранилища">
+  <svg viewBox="0 0 36 36" class="circular-chart">
+    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+    <path class="circle" id="storage-circle" stroke="#2ecc71" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+  </svg>
+  <div class="storage-text" id="storage-text">0%</div>
+</div>
+
+<!-- ===================== Центр управления ===================== -->
+<div id="control-center" onclick="event.stopPropagation()">
+  <div class="cc-header">
+    <span>🎛 Центр управления</span>
+    <button class="ctrl-btn ctrl-close" onclick="CC.hide()" title="Закрыть">✕</button>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🎨 Темы оформления</div>
+    <div class="cc-slider-group">
+      <label>Пресет:</label>
+      <select id="sel-theme" onchange="CC.applyThemePreset(this.value)">
+        <option value="">-- Индивидуальная настройка --</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🪟 Окна и Виджеты</div>
+    <div class="cc-slider-group">
+      <label>Прилипание к краям (Snap): <input type="checkbox" id="cc-snap-windows" onchange="CC.updateSnapping()"></label>
+    </div>
+    <div class="cc-slider-group">
+      <label>Кнопки управления окном:</label>
+      <select id="sel-win-ctrl-pos" onchange="CC.setWinCtrlPos(this.value)">
+        <option value="right">Справа (Windows)</option>
+        <option value="left">Слева (macOS)</option>
+        <option value="center">По центру</option>
+      </select>
+    </div>
+    <div class="cc-slider-group">
+      <label>Ориентация панели задач:</label>
+      <select id="sel-taskbar-pos" onchange="CC.setTaskbarPos(this.value)">
+        <option value="horizontal">Горизонтально (внизу слева)</option>
+        <option value="vertical">Вертикально (слева)</option>
+      </select>
+    </div>
+    <div class="cc-sep"></div>
+    <div class="cc-slider-group">
+      <label>Виджет:</label>
+      <select id="sel-widget" onchange="CC.loadWidgetSettings(this.value)">
+        <option value="clock-widget">Часы</option>
+        <option value="windows-widget">Док открытых окон</option>
+        <option value="storage-widget">Хранилище</option>
+      </select>
+    </div>
+    <div class="cc-slider-group"><label>Отображать <input type="checkbox" id="widget-visible" onchange="CC.updateWidgetSettings()"></label></div>
+    <div class="cc-slider-group"><label>Поверх всех окон <input type="checkbox" id="widget-top" onchange="CC.updateWidgetSettings()"></label></div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🔲 Закругление углов</div>
+    <div class="cc-slider-group">
+      <label>Элемент интерфейса:</label>
+      <select id="sel-radius-target" onchange="CC.loadRadiiUI()">
+        <option value="--win-radius">Окна</option>
+        <option value="--menu-radius">Виджеты и Меню</option>
+        <option value="--btn-radius">Кнопки и Иконки</option>
+      </select>
+    </div>
+    <div class="radius-grid">
+      <div class="cc-slider-group"><label>Лев. Верх</label><input type="range" min="0" max="50" value="16" id="r-tl" oninput="CC.updateRadii()"></div>
+      <div class="cc-slider-group"><label>Прав. Верх</label><input type="range" min="0" max="50" value="16" id="r-tr" oninput="CC.updateRadii()"></div>
+      <div class="cc-slider-group"><label>Лев. Низ</label><input type="range" min="0" max="50" value="16" id="r-bl" oninput="CC.updateRadii()"></div>
+      <div class="cc-slider-group"><label>Прав. Низ</label><input type="range" min="0" max="50" value="16" id="r-br" oninput="CC.updateRadii()"></div>
+    </div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">✨ Общий стиль</div>
+    <div class="cc-slider-group"><label>Светлая тема <input type="checkbox" id="cc-theme-mode" onchange="CC.setLightMode(this.checked)"></label></div>
+    <div class="cc-slider-group"><label>Акцентный цвет: <input type="color" id="cc-accent" oninput="OS.setVar('--accent', this.value)"></label></div>
+    <div class="cc-slider-group"><label>Цвет рамок: <input type="color" id="cc-border" oninput="OS.setVar('--win-border', this.value)"></label></div>
+    <div class="cc-slider-group"><label>Глубина теней <span id="lbl-shd">0.5</span></label><input type="range" min="0" max="1" step="0.1" value="0.5" id="cc-shadow" oninput="OS.setVar('--shadow-op', this.value, 'lbl-shd')"></div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🌫 Стекло и Фон</div>
+    <div class="cc-slider-group"><label>Прозрачность <span id="lbl-op">0.85</span></label><input type="range" min="0.1" max="1" step="0.05" value="0.85" id="cc-opacity" oninput="OS.setVar('--win-opacity', this.value, 'lbl-op')"></div>
+    <div class="cc-slider-group"><label>Размытие стекла <span id="lbl-gbl">15px</span></label><input type="range" min="0" max="40" step="1" value="15" id="cc-glass" oninput="OS.setVar('--glass-blur', this.value + 'px', 'lbl-gbl')"></div>
+    <div class="cc-slider-group"><label>Размытие обоев <span id="lbl-bl">0px</span></label><input type="range" min="0" max="30" step="1" value="0" id="cc-bg-blur" oninput="OS.setVar('--blur', this.value + 'px', 'lbl-bl')"></div>
+    <div class="cc-slider-group"><label>Цвет фона (если нет обоев): <input type="color" id="cc-bg-color" onchange="CC.setBgColor(this.value)"></label></div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🎬 Анимации Окон</div>
+    <div class="cc-slider-group">
+      <label>При открытии:</label>
+      <select id="sel-anim-open" onchange="CC.setAnim('open', this.value)">
+        <option value="anim-fade">Плавное появление (Fade)</option>
+        <option value="anim-zoom">Увеличение (Zoom)</option>
+        <option value="anim-slide">Выезд снизу (Slide)</option>
+        <option value="anim-flip">Вращение 3D (Flip)</option>
+        <option value="anim-page">Перелистывание страницы</option>
+      </select>
+    </div>
+    <div class="cc-slider-group">
+      <label>При перемещении (Физика):</label>
+      <select id="sel-anim-move" onchange="CC.setAnim('move', this.value)">
+        <option value="move-none">Стандартно (Без эффектов)</option>
+        <option value="move-tilt">Наклон в сторону (Tilt)</option>
+        <option value="move-cloth">Эффект ткани/желе (Cloth)</option>
+        <option value="move-scale">Уменьшение (Scale)</option>
+        <option value="move-ghost">Прозрачность (Ghost)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cc-section">
+    <div class="cc-section-title">🖥 Система</div>
+    <div class="cc-row">
+      <button class="btn" onclick="WM.openBuiltin('win-settings')">⚙️ Настройки</button>
+      <button class="btn" onclick="WM.openBuiltin('win-taskman')">📈 Задачи</button>
+      <button class="btn" onclick="START.showHotkeys(event)">⌨ Клавиши</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Скрытые input'ы загрузки файлов ===================== -->
+<input type="file" id="file-upload" accept="image/*" style="display:none">
+<input type="file" id="app-upload" accept=".js,.html,.htm,text/html,text/javascript" style="display:none">
+<input type="file" id="backup-upload" accept=".json,application/json" style="display:none">
+
+<!-- ===================== Панель задач: кнопка Пуск + меню Пуск ===================== -->
+<div class="taskbar-container" id="taskbar-container">
+  <div class="burger" id="burger-btn" onclick="START.toggle(event)" title="Пуск (Alt+S)">📱</div>
+  <div class="taskbar start-menu" id="start-menu">
+    <div class="start-search-wrap">
+      <input id="start-search" type="search" placeholder="🔍 Поиск приложений и файлов..." autocomplete="off" oninput="START.filter(this.value)" onkeydown="if(event.key==='Enter') START.launchFirst()">
+    </div>
+    <div class="start-section-title">Система</div>
+    <div class="start-grid" id="start-sys"></div>
+    <div class="start-section-title" id="start-apps-title">Приложения</div>
+    <div class="start-grid" id="start-apps"></div>
+    <div class="start-footer">
+      <div class="start-user" id="start-user"></div>
+      <button class="btn small" onclick="START.showHotkeys(event)" title="Горячие клавиши">⌨</button>
+      <button class="btn small" onclick="WM.openBuiltin('win-settings')" title="Настройки">⚙️</button>
+      <button class="btn small danger" onclick="OS.logout()" title="Выйти (сменить пользователя)">🚪</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Трей: часы и уведомления ===================== -->
+<div id="tray" class="tray">
+  <button class="tray-btn" id="tray-bell" onclick="NOTIFY.toggleCenter(event)" title="Уведомления">
+    🔔<span class="tray-badge" id="tray-badge" style="display:none">0</span>
+  </button>
+  <button class="tray-btn tray-clock" id="tray-clock" onclick="CC.toggle(event)" title="Центр управления">
+    <span id="tray-time">00:00</span><span id="tray-date">01.01</span>
+  </button>
+</div>
+
+<div id="notif-center" class="notif-center" onclick="event.stopPropagation()">
+  <div class="nc-header">
+    <b>🔔 Уведомления</b>
+    <span class="nc-actions">
+      <button class="ctrl-btn" onclick="NOTIFY.clear()" title="Очистить">🧹</button>
+      <button class="ctrl-btn ctrl-close" onclick="NOTIFY.hideCenter()" title="Закрыть">✕</button>
+    </span>
+  </div>
+  <div id="nc-list" class="nc-list"></div>
+</div>
+
+<!-- ===================== Окна системы ===================== -->
+
+<!-- Менеджер приложений -->
+<div id="win-app-manager" class="window" style="width:min(860px,95vw); height:75%; top:10%; left:7%;">
+  <div class="win-header">
+    <span id="mgr-title">Менеджер приложений</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-app-manager" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-app-manager" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-app-manager" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content">
+    <div class="toolbar">
+      <button class="btn primary" onclick="APPS.pickInstallFile()">📥 Установить из файла</button>
+      <button class="btn" onclick="APPS.createBlank()">✏️ Новое приложение</button>
+      <button class="btn" onclick="WM.openBuiltin('win-store')">🛒 Каталог</button>
+      <button class="btn" onclick="APPS.openManager()">↻</button>
+    </div>
+    <div id="app-manager-list" class="app-list"></div>
+  </div>
+</div>
+
+<!-- Редактор приложения -->
+<div id="win-app-editor" class="window" style="width:min(900px,95vw); height:85%; top:5%; left:5%;">
+  <div class="win-header">
+    <span id="edit-title">Редактор приложения</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-app-editor" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-app-editor" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-app-editor" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content editor-layout">
+    <input type="hidden" id="edit-id">
+    <input type="hidden" id="edit-owner">
+    <div class="row">
+      <input type="text" id="edit-icon" class="inp icon" title="Эмодзи" maxlength="4">
+      <input type="text" id="edit-name" class="inp grow" placeholder="Название" maxlength="40">
+      <label class="chk" title="Изолированное приложение не имеет прямого доступа к ОС и общается через API saos.* (рекомендуется)">
+        <input type="checkbox" id="edit-sandbox"> Изолировать (песочница)
+      </label>
+    </div>
+    <input type="text" id="edit-desc" class="inp" placeholder="Описание (необязательно)" maxlength="120">
+    <textarea id="edit-code" class="code" spellcheck="false" placeholder="HTML/JS-код приложения. Доступно API: saos.notify(...), saos.fs.read(...), saos.storage.set(...) и др. — см. API.md"></textarea>
+    <div class="row wrap">
+      <span class="muted">Разрешения API:</span>
+      <div id="edit-perms" class="perms-grid"></div>
+      <span class="muted" id="edit-hint"></span>
+    </div>
+    <div class="row">
+      <button class="btn primary" onclick="APPS.saveEditor()">💾 Сохранить</button>
+      <button class="btn" onclick="APPS.exportApp()">⬇ Экспорт .html</button>
+      <button class="btn" onclick="APPS.runEditing()">▶ Запустить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Каталог приложений -->
+<div id="win-store" class="window" style="width:min(780px,95vw); height:80%; top:8%; left:10%;">
+  <div class="win-header">
+    <span>🛒 Каталог приложений</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-store" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-store" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-store" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content">
+    <div class="store-intro">
+      Готовые приложения для WebSAOS 2.0. Все они работают <b>в песочнице</b> и обращаются к системе только через API <code>saos.*</code>.
+      Хотите своё? Напишите HTML-файл и установите его через Менеджер приложений.
+    </div>
+    <div id="store-list" class="store-list"></div>
+  </div>
+</div>
+
+<!-- Настройки -->
+<div id="win-settings" class="window" style="width:340px; top:20%; left:20%;">
+  <div class="win-header">
+    <span>Настройки системы</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-settings" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-settings" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-settings" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content">
+    <div class="settings-row" onclick="OS.pickWallpaper()">🖼 Установить обои</div>
+    <div class="settings-row" onclick="CC.setWallpaperUrl()">🌐 Обои по URL</div>
+    <div class="settings-row" onclick="START.showHotkeys(event)">⌨ Горячие клавиши</div>
+    <div class="settings-row" onclick="WM.openBuiltin('win-taskman')">📈 Менеджер задач</div>
+    <div class="settings-row" onclick="OS.about()">ℹ️ О системе</div>
+    <div class="settings-row danger" onclick="OS.fullReset()">🗑 Сбросить систему</div>
+  </div>
+</div>
+
+<!-- Настройки дока -->
+<div id="win-ww-settings" class="window" style="width:300px; top:20%; left:20%;">
+  <div class="win-header">
+    <span>Настройки дока окон</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-ww-settings" title="Свернуть">_</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-ww-settings" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content">
+    <div class="cc-slider-group" style="margin-bottom:15px;">
+      <label>Цвет фона: <input type="color" id="ww-set-bg" oninput="WM.updateDockSettings()"></label>
+    </div>
+    <div class="cc-slider-group" style="margin-bottom:15px;">
+      <label>Прозрачность <span id="lbl-ww-op">0.8</span></label>
+      <input type="range" min="0.1" max="1" step="0.1" value="0.8" id="ww-set-op" oninput="WM.updateDockSettings()">
+    </div>
+    <div class="cc-slider-group" style="margin-bottom:15px;">
+      <label>Цвет рамки: <input type="color" id="ww-set-border" oninput="WM.updateDockSettings()"></label>
+    </div>
+    <div class="cc-slider-group">
+      <label>Подтверждать закрытие окон <input type="checkbox" id="ww-set-confirm" onchange="WM.updateDockSettings()"></label>
+    </div>
+  </div>
+</div>
+
+<!-- Терминал -->
+<div id="win-terminal" class="window term" style="width:min(680px,95vw); height:440px; top:12%; left:12%;">
+  <div class="win-header term-header">
+    <span>Терминал ОС</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-terminal" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-terminal" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-terminal" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content term-body">
+    <div id="term-output" class="term-output" onclick="document.getElementById('term-input').focus()"></div>
+    <div class="term-input-wrapper">
+      <span>root@os:~$</span>
+      <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="help — список команд">
+    </div>
+  </div>
+</div>
+
+<!-- Файловый менеджер -->
+<div id="win-file-manager" class="window" style="width:min(720px,95vw); height:460px; top:10%; left:15%;">
+  <div class="win-header">
+    <span>Файловый менеджер</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-file-manager" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-file-manager" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-file-manager" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content fm-layout">
+    <div class="fm-sidebar" id="fm-sidebar">
+      <div class="fm-tab active" data-tab="docs" onclick="FM.switchTab('docs', this)">📄 Документы</div>
+      <div class="fm-tab" data-tab="system" onclick="FM.switchTab('system', this)">⚙️ Приложения</div>
+      <div class="fm-tab" data-tab="desktop" onclick="FM.switchTab('desktop', this)">🖥 Рабочий стол</div>
+      <div class="fm-tab" data-tab="backup" onclick="FM.switchTab('backup', this)">💾 Бэкап ОС</div>
+    </div>
+    <div class="fm-main">
+      <div id="fm-controls" class="fm-controls"></div>
+      <div id="fm-grid" class="folder-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Блокнот -->
+<div id="win-notepad" class="window" style="width:min(520px,95vw); height:440px; top:22%; left:28%;">
+  <div class="win-header">
+    <span id="np-title">Блокнот</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-notepad" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-notepad" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-notepad" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content np-layout">
+    <div class="np-toolbar">
+      <button class="btn small primary" onclick="NOTEPAD.save()">💾 Сохранить</button>
+      <button class="btn small" onclick="NOTEPAD.saveAs()">Сохранить как</button>
+      <input type="text" id="np-filename" class="inp" placeholder="Имя файла..." spellcheck="false">
+      <span id="np-status" class="np-status"></span>
+    </div>
+    <textarea id="np-text" spellcheck="false" placeholder="Введите текст... (Ctrl+S — сохранить)"></textarea>
+  </div>
+</div>
+
+<!-- Менеджер задач -->
+<div id="win-taskman" class="window" style="width:min(780px,95vw); height:70%; top:12%; left:10%;">
+  <div class="win-header">
+    <span>📈 Менеджер задач</span>
+    <div class="win-controls">
+      <button class="ctrl-btn" data-win-act="min" data-win="win-taskman" title="Свернуть">_</button>
+      <button class="ctrl-btn" data-win-act="max" data-win="win-taskman" title="Развернуть">□</button>
+      <button class="ctrl-btn ctrl-close" data-win-act="close" data-win="win-taskman" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div class="win-content tm-layout">
+    <div class="toolbar">
+      <button class="btn" onclick="TASKMAN.closeAll()">✕ Закрыть все окна</button>
+      <button class="btn" onclick="TASKMAN.collapseAll()">🪟 Свернуть все окна</button>
+      <button class="btn" onclick="OS.reboot()">↻ Перезагрузить ОС</button>
+      <button class="btn" onclick="WM.openBuiltin('win-store')">🛒 Каталог приложений</button>
+    </div>
+    <div class="tm-cols">
+      <div class="tm-panel">
+        <div class="panel-title">Окна (<span id="tm-count">0</span>)</div>
+        <div id="tm-rows" class="tm-rows"></div>
+      </div>
+      <div class="tm-panel">
+        <div class="panel-title">Система</div>
+        <div id="tm-info" class="tm-info"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== Скрипты (порядок важен) ===================== -->
+<script src="js/vfs.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/game_service.js"></script>
+<script src="js/core.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/api.js"></script>
+<script src="js/windows.js"></script>
+<script src="js/desktop.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/store.js"></script>
+<script src="js/filemanager.js"></script>
+<script src="js/terminal.js"></script>
+<script src="js/startmenu.js"></script>
+<script src="js/taskmanager.js"></script>
+<script src="js/hotkeys.js"></script>
+</body>
+</html>
