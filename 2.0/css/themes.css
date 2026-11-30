@@ -1,0 +1,204 @@
+/* ==========================================================================
+   WebSAOS 2.0 — структурные визуальные темы
+   Каждая тема включается классом на <body> (themes.js → cssClass) и меняет
+   структуру элементов (шрифты, рамки, панель задач). Цвета — через CSS-переменные.
+   В 2.0 добавлены отсутствовавшие theme-fluent (Win10), theme-mica (Win11),
+   theme-win12 и theme-kde, а также стили новых элементов: меню Пуск, трей, диалоги.
+   ========================================================================== */
+
+/* --- Retro (Windows 1.0, 2.0, 3.1) --- */
+.theme-retro * { font-family: 'Courier New', monospace; font-weight: bold; }
+.theme-retro .window, .theme-retro .modal { border: 2px solid var(--win-border); border-radius: 0 !important; box-shadow: none; background: #fff; }
+.theme-retro .win-header { background: #fff; color: #000; border-bottom: 2px solid #000; border-radius: 0; justify-content: center; text-transform: uppercase; }
+.theme-retro .ctrl-btn { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font-family: monospace; }
+.theme-retro .start-menu { border-radius: 0; border: 2px solid #000; background: #fff; color: #000; }
+.theme-retro .tray-btn { border-radius: 0; border: 2px solid #000; background: #fff; color: #000; }
+
+/* --- Classic (Windows 95, 98, 2000) --- */
+.theme-classic * { font-family: 'Tahoma', 'MS Sans Serif', sans-serif; }
+.theme-classic .window, .theme-classic .modal { border: 2px outset #dfdfdf; border-radius: 0 !important; background: #c0c0c0; box-shadow: 2px 2px 5px rgba(0, 0, 0, .5); }
+.theme-classic .win-header { background: #000080; color: #fff; border: none; border-radius: 0; font-weight: bold; }
+.theme-classic .ctrl-btn { border: 2px outset #dfdfdf; background: #c0c0c0; color: #000; border-radius: 0; font-size: 14px; font-weight: bold; width: 18px; height: 16px; }
+.theme-classic .ctrl-btn:active { border-style: inset; }
+.theme-classic .ctrl-close { background: #c0c0c0; }
+/* Панель задач во всю ширину внизу */
+.theme-classic .taskbar-container { left: 0; right: 0; bottom: 0; height: 40px; padding: 4px 6px; gap: 6px; align-items: center; background: #c0c0c0; border-top: 2px outset #dfdfdf; }
+.theme-classic .burger { background: #c0c0c0; color: #000; border: 2px outset #dfdfdf; border-radius: 0; font-size: 13px; font-weight: bold; width: auto; height: 28px; padding: 0 12px; box-shadow: none; display: flex; gap: 5px; }
+.theme-classic .burger:active { border-style: inset; }
+.theme-classic .start-menu { width: min(380px, 90vw); border-radius: 0; background: #c0c0c0; color: #000; border: 2px outset #dfdfdf; backdrop-filter: none; box-shadow: 2px 2px 6px rgba(0, 0, 0, .5); }
+.theme-classic .start-tile { background: #c0c0c0; color: #000; border: 1px solid transparent; }
+.theme-classic .start-tile:hover { background: #000080; color: #fff; }
+.theme-classic .start-section-title { color: #000080; }
+.theme-classic .tray { right: 0; bottom: 0; height: 40px; gap: 0; }
+.theme-classic .tray-btn { height: 100%; border-radius: 0; border: 2px inset #dfdfdf; border-top-width: 0; border-right-width: 0; background: #c0c0c0; color: #000; box-shadow: none; backdrop-filter: none; }
+.theme-classic .tray-clock span:last-child { display: none; }
+
+/* --- Windows XP (Luna) --- */
+.theme-winxp .window, .theme-winxp .modal { border: 3px solid #0055e5; border-radius: 8px 8px 0 0 !important; background: #ece9d8; box-shadow: 2px 5px 15px rgba(0, 0, 0, .4); }
+.theme-winxp .win-header { background: linear-gradient(to bottom, #0058e6 0%, #3a93ff 10%, #0058e6 100%); color: #fff; text-shadow: 1px 1px 2px #000; border: none; font-weight: bold; font-family: 'Trebuchet MS', sans-serif; font-size: 14px; height: 35px; }
+.theme-winxp .ctrl-btn { border-radius: 3px; border: 1px solid #fff; color: #fff; background: rgba(0, 0, 0, .15); width: 22px; height: 22px; margin-top: 2px; }
+.theme-winxp .ctrl-close { background: #e53935; }
+.theme-winxp .taskbar-container { left: 0; right: 0; bottom: 0; height: 40px; padding: 0 4px; gap: 4px; align-items: center; background: linear-gradient(to bottom, #245edb 0%, #3f8cf3 10%, #245edb 20%, #245edb 90%, #333 100%); }
+.theme-winxp .burger { background: linear-gradient(to bottom, #3b913d 0%, #4cb84f 50%, #3b913d 100%); color: #fff; border-radius: 0 15px 15px 0; font-style: italic; font-weight: bold; font-family: 'Franklin Gothic Medium', 'Trebuchet MS', sans-serif; box-shadow: 2px 0 5px rgba(0, 0, 0, .5); width: auto; padding: 0 20px; height: 40px; font-size: 15px; }
+.theme-winxp .start-menu { width: min(420px, 90vw); border-radius: 6px 6px 0 6px; border: 1px solid #1e50a2; background: #fff; color: #000; backdrop-filter: none; box-shadow: 3px -3px 12px rgba(0, 0, 0, .4); }
+.theme-winxp .start-tile { background: transparent; color: #000; }
+.theme-winxp .start-tile:hover { background: #d6e5f7; border-color: #316ac5; }
+.theme-winxp .start-footer { background: #4282d6; color: #fff; margin: 0 -12px -12px; padding: 10px 12px; border-top: 1px solid #1e50a2; }
+.theme-winxp .start-footer .btn { background: rgba(255, 255, 255, .2); }
+.theme-winxp .tray { right: 0; bottom: 0; height: 40px; gap: 0; }
+.theme-winxp .tray-btn { height: 100%; border-radius: 0; border: none; background: #1290e9; color: #fff; box-shadow: none; backdrop-filter: none; padding: 0 12px; }
+.theme-winxp .tray-clock span:last-child { display: none; }
+
+/* --- Aero (Windows Vista, 7) --- */
+.theme-aero .window, .theme-aero .modal { border: 1px solid rgba(255, 255, 255, .5); background: rgba(220, 230, 245, .92); box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 10px rgba(255, 255, 255, .5); }
+.theme-aero .win-header { background: rgba(255, 255, 255, .4); backdrop-filter: blur(10px); color: #000; text-shadow: 0 0 5px #fff; border-bottom: 1px solid rgba(255, 255, 255, .5); height: 35px; }
+.theme-aero .ctrl-btn { border-radius: 4px; border: 1px solid rgba(0, 0, 0, .2); width: 28px; height: 20px; border-top: none; margin-top: -5px; box-shadow: inset 0 -5px 10px rgba(255, 255, 255, .5); }
+.theme-aero .ctrl-close { background: rgba(255, 50, 50, .8); color: #fff; }
+.theme-aero .taskbar-container { left: 0; right: 0; bottom: 0; height: 44px; padding: 0 6px; gap: 6px; align-items: center; background: rgba(0, 0, 0, .45); backdrop-filter: blur(15px); border-top: 1px solid rgba(255, 255, 255, .35); }
+.theme-aero .burger { background: rgba(255, 255, 255, .15); border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); box-shadow: 0 0 10px rgba(255, 255, 255, .4); width: 40px; height: 40px; font-size: 18px; }
+.theme-aero .tray { right: 0; bottom: 0; height: 44px; gap: 0; }
+.theme-aero .tray-btn { height: 100%; border-radius: 0; border: none; background: transparent; color: #fff; box-shadow: none; backdrop-filter: none; }
+.theme-aero .tray-btn:hover { background: rgba(255, 255, 255, .15); filter: none; }
+
+/* --- Metro (Windows 8) --- */
+.theme-metro .window, .theme-metro .modal { border: 2px solid var(--accent); border-radius: 0 !important; background: #fff; box-shadow: none; color: #000; }
+.theme-metro .win-header { background: #fff; color: #000; justify-content: center; font-family: 'Segoe UI', sans-serif; }
+.theme-metro .ctrl-btn { background: #fff; color: #000; border-radius: 0; width: 30px; height: 30px; border: none; }
+.theme-metro .ctrl-btn:hover { background: #ddd; }
+.theme-metro .ctrl-close { background: #fff; color: #000; }
+.theme-metro .ctrl-close:hover { background: #e51400; color: #fff; }
+.theme-metro .taskbar-container { left: 0; right: 0; bottom: 0; height: 44px; padding: 0 6px; gap: 6px; align-items: center; background: #fff; }
+.theme-metro .burger { background: var(--accent); border-radius: 0; width: 44px; height: 44px; font-size: 20px; }
+.theme-metro .start-menu { border-radius: 0; background: var(--accent); color: #fff; border: none; backdrop-filter: none; }
+.theme-metro .start-tile { background: rgba(255, 255, 255, .15); color: #fff; border: none; }
+.theme-metro .start-tile:hover { background: rgba(255, 255, 255, .3); border: none; outline: 2px solid #fff; }
+.theme-metro .start-section-title, .theme-metro .start-tile-text small { color: rgba(255, 255, 255, .8); }
+.theme-metro .tray { right: 0; bottom: 0; height: 44px; gap: 0; }
+.theme-metro .tray-btn { height: 100%; border-radius: 0; border: none; background: #fff; color: #000; box-shadow: none; backdrop-filter: none; }
+.theme-metro .tray-btn:hover { background: #ddd; filter: none; }
+
+/* --- Fluent (Windows 10) — добавлено в 2.0 (в 1.13 класс существовал только в themes.js) --- */
+.theme-fluent .window, .theme-fluent .modal { border: 1px solid rgba(255, 255, 255, .12); border-top: 1px solid rgba(255, 255, 255, .25); box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
+.theme-fluent .win-header { height: 32px; background: transparent; font-size: 12px; }
+.theme-fluent .ctrl-btn { border-radius: 0; background: transparent; width: 46px; height: 32px; font-size: 10px; }
+.theme-fluent .ctrl-btn:hover { background: rgba(255, 255, 255, .12); filter: none; }
+.theme-fluent .ctrl-close { background: transparent; }
+.theme-fluent .ctrl-close:hover { background: #e81123; color: #fff; }
+.theme-fluent .win-header { padding: 0 0 0 12px; }
+.theme-fluent .win-controls { height: 100%; align-self: stretch; }
+.theme-fluent .taskbar-container { left: 0; right: 0; bottom: 0; height: 40px; padding: 0 4px; gap: 4px; align-items: center; background: rgba(16, 16, 16, .95); border-top: 1px solid rgba(255, 255, 255, .08); }
+.theme-fluent .burger { background: transparent; box-shadow: none; width: 40px; height: 40px; border-radius: 0; }
+.theme-fluent .burger:hover { background: rgba(255, 255, 255, .12); filter: none; }
+.theme-fluent .tray { right: 0; bottom: 0; height: 40px; gap: 0; }
+.theme-fluent .tray-btn { height: 100%; border-radius: 0; border: none; background: transparent; box-shadow: none; backdrop-filter: none; }
+.theme-fluent .tray-btn:hover { background: rgba(255, 255, 255, .12); filter: none; }
+.theme-fluent .start-menu { border-radius: 4px; background: rgba(31, 31, 31, .98); backdrop-filter: none; border: 1px solid rgba(255, 255, 255, .15); }
+.theme-fluent .start-tile { background: rgba(255, 255, 255, .06); }
+.theme-fluent .start-tile:hover { background: rgba(255, 255, 255, .14); border-color: transparent; }
+
+/* --- Mica (Windows 11) — добавлено в 2.0 --- */
+.theme-mica .window, .theme-mica .modal { border: 1px solid rgba(0, 0, 0, .08); box-shadow: 0 16px 48px rgba(0, 0, 0, .35); }
+.theme-mica .win-header { height: 36px; background: transparent; font-size: 12px; }
+.theme-mica .win-controls { gap: 0; align-self: stretch; }
+.theme-mica .ctrl-btn { border-radius: 0; background: transparent; width: 44px; height: 100%; font-size: 10px; }
+.theme-mica .ctrl-btn:hover { background: rgba(0, 0, 0, .06); filter: none; }
+.theme-mica .ctrl-close { background: transparent; }
+.theme-mica .ctrl-close:hover { background: #c42b1c; color: #fff; }
+.theme-mica .taskbar-container { left: 0; right: 0; bottom: 0; height: 48px; padding: 0 6px; gap: 6px; align-items: center; background: rgba(243, 243, 243, .85); backdrop-filter: blur(30px); border-top: 1px solid rgba(0, 0, 0, .08); }
+.theme-mica .burger { background: transparent; box-shadow: none; width: 40px; height: 40px; border-radius: 6px; color: #005fb8; }
+.theme-mica .burger:hover { background: rgba(0, 0, 0, .06); filter: none; }
+.theme-mica .tray { right: 0; bottom: 0; height: 48px; gap: 0; }
+.theme-mica .tray-btn { height: 100%; border-radius: 6px; border: none; background: transparent; box-shadow: none; backdrop-filter: none; color: #1a1a1a; }
+.theme-mica .tray-btn:hover { background: rgba(0, 0, 0, .06); filter: none; }
+.theme-mica .start-menu { border-radius: 8px; background: rgba(243, 243, 243, .98); backdrop-filter: blur(30px); border: 1px solid rgba(0, 0, 0, .1); color: #1a1a1a; }
+.theme-mica .start-tile { background: rgba(255, 255, 255, .7); color: #1a1a1a; }
+.theme-mica .start-tile:hover { background: #fff; border-color: rgba(0, 0, 0, .1); }
+.theme-mica .start-section-title { color: #005fb8; }
+
+/* --- Windows 12 (Concept) — добавлено в 2.0 --- */
+.theme-win12 .window, .theme-win12 .modal { border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 24px 60px rgba(37, 99, 235, .18), 0 0 0 1px rgba(59, 130, 246, .15); }
+.theme-win12 .win-header { height: 40px; background: transparent; font-weight: 600; }
+.theme-win12 .ctrl-btn { background: rgba(255, 255, 255, .6); width: 30px; height: 30px; }
+.theme-win12 .ctrl-close { background: rgba(255, 77, 77, .85); color: #fff; }
+.theme-win12 .burger { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 8px 24px rgba(59, 130, 246, .45); }
+.theme-win12 .start-menu { box-shadow: 0 24px 60px rgba(59, 130, 246, .25); }
+.theme-win12 .start-tile { background: rgba(255, 255, 255, .65); }
+.theme-win12 .start-tile:hover { background: #fff; }
+
+/* --- KDE Plasma — добавлено в 2.0 --- */
+.theme-kde .window, .theme-kde .modal { border: 1px solid #767676; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.theme-kde .win-header { height: 34px; background: rgba(255, 255, 255, .06); font-weight: normal; }
+.theme-kde .ctrl-btn { border-radius: 50%; background: #eff0fa; color: #232629; width: 14px; height: 14px; font-size: 9px; }
+.theme-kde .ctrl-btn:hover { background: #3daee9; color: #fff; filter: none; }
+.theme-kde .ctrl-close { background: #fc4f4f; color: #fff; }
+.theme-kde .ctrl-close:hover { background: #e02424; }
+.theme-kde .taskbar-container { left: 0; right: 0; bottom: 0; height: 40px; padding: 0 6px; gap: 6px; align-items: center; background: rgba(35, 38, 41, .96); border-top: 1px solid #4d5057; }
+.theme-kde .burger { background: #3daee9; box-shadow: none; width: 32px; height: 32px; border-radius: 50%; }
+.theme-kde .tray { right: 0; bottom: 0; height: 40px; gap: 0; }
+.theme-kde .tray-btn { height: 100%; border-radius: 0; border: none; background: transparent; box-shadow: none; backdrop-filter: none; }
+.theme-kde .tray-btn:hover { background: rgba(61, 174, 233, .25); filter: none; }
+
+/* --- macOS --- */
+.theme-macos .window, .theme-macos .modal { border-radius: 12px; border: 1px solid rgba(255, 255, 255, .2); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.theme-macos .win-header { background: rgba(250, 250, 250, .1); justify-content: center; font-weight: bold; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+.theme-macos .win-controls { position: absolute; left: 15px; display: flex; gap: 8px; }
+.theme-macos .ctrl-btn { color: transparent; border-radius: 50%; width: 13px; height: 13px; padding: 0; background: rgba(128, 128, 128, .4); }
+.theme-macos .ctrl-btn:hover { color: rgba(0, 0, 0, .6); font-size: 10px; }
+.theme-macos .ctrl-btn:nth-child(3) { background: #ff5f56; order: 1; } /* Close */
+.theme-macos .ctrl-btn:nth-child(1) { background: #ffbd2e; order: 2; } /* Min */
+.theme-macos .ctrl-btn:nth-child(2) { background: #27c93f; order: 3; } /* Max */
+.theme-macos .ctrl-close:hover { background: #ff5f56; color: rgba(0, 0, 0, .6); }
+.theme-macos .taskbar-container { bottom: 15px; left: 50% !important; transform: translateX(-50%); }
+.theme-macos .burger { background: transparent; color: #fff; font-size: 26px; box-shadow: none; width: 40px; height: 40px; }
+.theme-macos .burger:hover { background: rgba(255, 255, 255, .2); filter: none; }
+.theme-macos .tray { bottom: 15px; right: 15px; }
+.theme-macos .tray-btn { background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .3); border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+
+/* --- MS-DOS (Terminal Mode) --- */
+.theme-msdos { background: #000 !important; }
+.theme-msdos .desktop { display: none; } /* Убираем обои */
+.theme-msdos * { font-family: 'Courier New', Courier, monospace !important; color: #0f0 !important; text-shadow: none !important; }
+.theme-msdos .window, .theme-msdos .modal { background: #000 !important; border: 2px solid #0f0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.theme-msdos .win-header { background: #000 !important; border-bottom: 1px dashed #0f0; }
+.theme-msdos .ctrl-btn { border: 1px solid #0f0; background: #000 !important; border-radius: 0; }
+.theme-msdos .desk-icon-img { display: none; } /* Скрываем картинки иконок */
+.theme-msdos .desktop-icons { padding-top: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.theme-msdos .desk-icon { width: auto; padding: 5px; cursor: pointer; flex-direction: row; position: relative !important; }
+.theme-msdos .desk-icon-text::before { content: "C:\\> RUN "; }
+.theme-msdos .icon-badge { display: none; }
+/* Панель задач видна и стилизована под DOS */
+.theme-msdos .taskbar-container { left: 0; right: 0; bottom: 0; height: 36px; padding: 0 6px; gap: 6px; align-items: center; background: #000; border-top: 1px solid #0f0; }
+.theme-msdos .burger { background: #000; border: 1px solid #0f0; color: #0f0; border-radius: 0; font-family: monospace; font-weight: bold; width: auto; height: 26px; padding: 0 12px; box-shadow: none; }
+.theme-msdos .start-menu { background: #000; border: 1px solid #0f0; border-radius: 0; backdrop-filter: none; box-shadow: none; }
+.theme-msdos .start-tile { background: #000; border: 1px solid transparent; }
+.theme-msdos .start-tile:hover { background: #0f0; }
+.theme-msdos .start-tile:hover *, .theme-msdos .start-section-title { color: #0f0 !important; }
+.theme-msdos .tray { right: 0; bottom: 0; height: 36px; gap: 0; }
+.theme-msdos .tray-btn { height: 100%; border: none; border-left: 1px solid #0f0; border-radius: 0; background: #000; box-shadow: none; backdrop-filter: none; }
+
+/* --- Ubuntu --- */
+.theme-ubuntu .taskbar-container { top: 0; left: 0; bottom: 0; height: 100vh; width: 56px; flex-direction: column !important; padding: 8px 0; gap: 8px; align-items: center; background: rgba(30, 30, 30, .92); border-right: 1px solid #000; }
+.theme-ubuntu .burger { border-radius: 50%; background: transparent; margin-bottom: 12px; width: 40px; height: 40px; box-shadow: none; }
+.theme-ubuntu .start-menu { left: calc(100% + 8px); bottom: 0 !important; }
+.theme-ubuntu .win-header { background: #333; color: #fff; }
+.theme-ubuntu .win-controls { position: absolute; left: 10px; gap: 5px; }
+.theme-ubuntu .ctrl-btn { border-radius: 50%; color: transparent; width: 16px; height: 16px; background: #555; }
+.theme-ubuntu .ctrl-btn:hover { color: rgba(255, 255, 255, .8); font-size: 9px; }
+.theme-ubuntu .ctrl-close { background: #e95420; } /* Close orange */
+.theme-ubuntu .tray { bottom: 15px; right: 15px; }
+.theme-ubuntu .tray-btn { background: rgba(30, 30, 30, .9); border: 1px solid rgba(255, 255, 255, .15); }
+
+/* --- ChromeOS --- */
+.theme-chromeos .taskbar-container { bottom: 10px; left: 50% !important; transform: translateX(-50%); }
+.theme-chromeos .burger { border-radius: 50%; background: rgba(0, 0, 0, .08); color: #000; width: 40px; height: 40px; box-shadow: none; font-size: 18px; }
+.theme-chromeos .burger:hover { background: rgba(0, 0, 0, .16); filter: none; }
+.theme-chromeos .tray-btn { background: rgba(255, 255, 255, .9); border: none; color: #202124; box-shadow: 0 4px 15px rgba(0, 0, 0, .1); }
+.theme-chromeos .tray { bottom: 10px; right: 16px; }
+
+/* --- AmigaOS --- */
+.theme-amiga * { font-family: sans-serif; font-weight: bold; }
+.theme-amiga .window, .theme-amiga .modal { border: 2px solid #000; border-radius: 0; background: #aaa; color: #000; }
+.theme-amiga .win-header { background: #0055aa; color: #fff; border-bottom: 2px solid #000; }
+.theme-amiga .ctrl-btn { border: 2px solid #000; background: #f39c12; color: #000; border-radius: 0; }
+.theme-amiga .burger { border: 2px solid #000; background: #0055aa; border-radius: 0; box-shadow: none; }
+.theme-amiga .tray-btn { background: #aaa; color: #000; border: 2px solid #000; border-radius: 0; box-shadow: none; }
