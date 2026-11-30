@@ -1,4 +1,27 @@
 'use strict';
+/* ---------------------------------------------------------------------------
+ * Сообщения о неперехваченных ошибках — прямо в интерфейсе (на телефоне нет
+ * консоли разработчика, иначе причину поломки узнать невозможно).
+ * Не более одного сообщения за 3 секунды, чтобы не зацикливаться.
+ * ------------------------------------------------------------------------- */
+window.SAOS_REPORT_ERROR = function (text) {
+  try {
+    if (!text) return;
+    console.error('[WebSAOS]', text);
+    const now = Date.now();
+    if (window.SAOS_REPORT_ERROR._last && now - window.SAOS_REPORT_ERROR._last < 3000) return;
+    window.SAOS_REPORT_ERROR._last = now;
+    if (typeof NOTIFY !== 'undefined' && NOTIFY && typeof NOTIFY.push === 'function') NOTIFY.push('⚠️ ' + text, 'error');
+  } catch (_) { /* репортер не должен сам ломать систему */ }
+};
+window.addEventListener('error', e => {
+  const where = e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '';
+  window.SAOS_REPORT_ERROR(String(e.message || 'Ошибка') + where);
+});
+window.addEventListener('unhandledrejection', e => {
+  const r = e.reason;
+  window.SAOS_REPORT_ERROR('Promise: ' + (r && r.message ? r.message : String(r)));
+});
 /**
  * core.js — ядро WebSAOS 2.0.
  *
@@ -252,7 +275,8 @@ const OS = {
     }
     document.body.classList.remove(...Array.from(document.body.classList).filter(cl => cl.startsWith('theme-')));
     if (t.cssClass) document.body.classList.add(t.cssClass);
-    const burger = this.byId('burger-btn');
+    // Иконка — в отдельном span, чтобы не затереть счётчик уведомлений на кнопке
+    const burger = this.byId('burger-icon');
     if (burger) burger.textContent = t.startIcon || '📱';
     // Применяем только настоящие CSS-переменные (в 1.13 сюда попадали cssClass/startIcon)
     for (const key in t) {
@@ -271,7 +295,6 @@ const OS = {
     if (ct) ct.textContent = `${hh}:${mm}`;
     const cd = this.byId('clock-date');
     if (cd) cd.textContent = now.toLocaleDateString('ru-RU');
-    START.tick(now);
   },
 
   /** Позиция виджета часов + первичная отрисовка */
@@ -424,9 +447,11 @@ const UI = {
     document.addEventListener('pointerdown', e => { this.lastPointerType = e.pointerType || ''; }, true);
     document.addEventListener('click', e => {
       this.hideMenus();
-      if (!e.target.closest('#taskbar-container')) START.close();
-      if (!e.target.closest('#control-center') && !e.target.closest('#tray-clock')) CC.hide();
-      if (!e.target.closest('#notif-center') && !e.target.closest('#tray-bell')) NOTIFY.hideCenter();
+      const inMenu = !!e.target.closest('#start-menu');
+      if (!inMenu && !e.target.closest('#taskbar-container')) START.close();
+      // клик по плитке меню сам открывает панель — не закрывать её тут же
+      if (!inMenu && !e.target.closest('#control-center')) CC.hide();
+      if (!inMenu && !e.target.closest('#notif-center')) NOTIFY.hideCenter();
     });
   },
 

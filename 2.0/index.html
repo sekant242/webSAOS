@@ -7,8 +7,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#2b8cff" />
-<link rel="stylesheet" href="css/style.css?v=2.0.1">
-<link rel="stylesheet" href="css/themes.css?v=2.0.1">
+<link rel="stylesheet" href="css/style.css?v=2.0.2">
+<link rel="stylesheet" href="css/themes.css?v=2.0.2">
 </head>
 <body data-ctrl-pos="right" data-taskbar-pos="horizontal">
 
@@ -202,7 +202,7 @@
 
 <!-- ===================== Панель задач: кнопка Пуск + меню Пуск ===================== -->
 <div class="taskbar-container" id="taskbar-container">
-  <div class="burger" id="burger-btn" onclick="START.toggle(event)" title="Пуск (Alt+S)">📱</div>
+  <div class="burger" id="burger-btn" onclick="START.toggle(event)" title="Пуск (Alt+S)"><span id="burger-icon">📱</span><span class="burger-badge" id="start-badge" style="display:none">0</span></div>
   <div class="taskbar start-menu" id="start-menu">
     <div class="start-search-wrap">
       <input id="start-search" type="search" placeholder="🔍 Поиск приложений и файлов..." autocomplete="off" oninput="START.filter(this.value)" onkeydown="if(event.key==='Enter') START.launchFirst()">
@@ -218,16 +218,6 @@
       <button class="btn small danger" onclick="OS.logout()" title="Выйти (сменить пользователя)">🚪</button>
     </div>
   </div>
-</div>
-
-<!-- ===================== Трей: часы и уведомления ===================== -->
-<div id="tray" class="tray">
-  <button class="tray-btn" id="tray-bell" onclick="NOTIFY.toggleCenter(event)" title="Уведомления">
-    🔔<span class="tray-badge" id="tray-badge" style="display:none">0</span>
-  </button>
-  <button class="tray-btn tray-clock" id="tray-clock" onclick="CC.toggle(event)" title="Центр управления">
-    <span id="tray-time">00:00</span><span id="tray-date">01.01</span>
-  </button>
 </div>
 
 <div id="notif-center" class="notif-center" onclick="event.stopPropagation()">
@@ -459,21 +449,21 @@
 </div>
 
 <!-- ===================== Скрипты (порядок важен) ===================== -->
-<script src="js/vfs.js?v=2.0.1"></script>
-<script src="js/themes.js?v=2.0.1"></script>
-<script src="js/game_service.js?v=2.0.1"></script>
-<script src="js/core.js?v=2.0.1"></script>
-<script src="js/modal.js?v=2.0.1"></script>
-<script src="js/notify.js?v=2.0.1"></script>
-<script src="js/api.js?v=2.0.1"></script>
-<script src="js/windows.js?v=2.0.1"></script>
-<script src="js/desktop.js?v=2.0.1"></script>
-<script src="js/apps.js?v=2.0.1"></script>
-<script src="js/store.js?v=2.0.1"></script>
-<script src="js/filemanager.js?v=2.0.1"></script>
-<script src="js/terminal.js?v=2.0.1"></script>
-<script src="js/startmenu.js?v=2.0.1"></script>
-<script src="js/taskmanager.js?v=2.0.1"></script>
-<script src="js/hotkeys.js?v=2.0.1"></script>
+<script src="js/vfs.js?v=2.0.2"></script>
+<script src="js/themes.js?v=2.0.2"></script>
+<script src="js/game_service.js?v=2.0.2"></script>
+<script src="js/core.js?v=2.0.2"></script>
+<script src="js/modal.js?v=2.0.2"></script>
+<script src="js/notify.js?v=2.0.2"></script>
+<script src="js/api.js?v=2.0.2"></script>
+<script src="js/windows.js?v=2.0.2"></script>
+<script src="js/desktop.js?v=2.0.2"></script>
+<script src="js/apps.js?v=2.0.2"></script>
+<script src="js/store.js?v=2.0.2"></script>
+<script src="js/filemanager.js?v=2.0.2"></script>
+<script src="js/terminal.js?v=2.0.2"></script>
+<script src="js/startmenu.js?v=2.0.2"></script>
+<script src="js/taskmanager.js?v=2.0.2"></script>
+<script src="js/hotkeys.js?v=2.0.2"></script>
 </body>
 </html>

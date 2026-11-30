@@ -3,7 +3,7 @@
  * (В 1.13 воркер пытались регистрировать из blob: URL — браузеры это запрещают.)
  */
 'use strict';
-const CACHE = 'websaos-2.0-v2';
+const CACHE = 'websaos-2.0-v3';
 const PRECACHE = ['./', 'index.html', 'css/style.css', 'css/themes.css', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -35,6 +35,8 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html'))),
+      // Офлайн-резерв: тот же файл из кэша; index.html — только для переходов по страницам
+      // (раньше HTML мог уйти вместо .js — скрипт падал с SyntaxError).
+      .catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))),
   );
 });
