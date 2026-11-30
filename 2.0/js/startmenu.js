@@ -1,6 +1,6 @@
 'use strict';
 /**
- * startmenu.js — меню «Пуск» (кнопка 📱), часы в трее и справка по горячим клавишам.
+ * startmenu.js — меню «Пуск» (кнопка 📱) и справка по горячим клавишам.
  */
 
 const START = {
@@ -12,6 +12,7 @@ const START = {
     { id: 'win-store', icon: '🛒', name: 'Каталог' },
     { id: 'win-app-manager', icon: '📦', name: 'Приложения' },
     { id: 'win-taskman', icon: '📈', name: 'Задачи' },
+    { id: 'notifications', icon: '🔔', name: 'Уведомления' },
     { id: 'cc', icon: '🎨', name: 'Кастомизация' },
     { id: 'win-settings', icon: '⚙️', name: 'Настройки' },
   ],
@@ -46,14 +47,23 @@ const START = {
   },
 
   open(byTouch) {
-    OS.$('#start-menu').classList.add('active');
-    OS.$('#start-search').value = '';
-    this.render('');
-    CC.hide();
-    NOTIFY.hideCenter();
+    // Меню показываем сразу; всё остальное — второстепенно и не должно мешать открытию
+    const menu = OS.$('#start-menu');
+    if (!menu) return;
+    menu.classList.add('active');
+    const search = OS.$('#start-search');
+    if (search) search.value = '';
+    try {
+      this.render('');
+      CC.hide();
+      NOTIFY.hideCenter();
+    } catch (err) {
+      console.error('START.open:', err);
+      if (window.SAOS_REPORT_ERROR) window.SAOS_REPORT_ERROR('Пуск: ' + (err && err.message));
+    }
     // Автофокус в поиск — только для мыши/клавиатуры: на телефоне или при тапе пальцем
     // он поднимал экранную клавиатуру (UI.autoFocus дополнительно сверяется с типом указателя)
-    setTimeout(() => UI.autoFocus(OS.$('#start-search'), byTouch), 30);
+    setTimeout(() => { try { UI.autoFocus(search, byTouch); } catch (_) { /* фокус не критичен */ } }, 30);
   },
 
   close() { OS.$('#start-menu').classList.remove('active'); },
@@ -85,7 +95,22 @@ const START = {
 
     for (const s of this.SYS) {
       if (q && !s.name.toLowerCase().includes(q)) continue;
-      sys.appendChild(this.tile(s.icon, s.name, () => { this.close(); if (s.id === 'cc') CC.show(); else WM.openBuiltin(s.id); }));
+      const tile = this.tile(s.icon, s.name, () => {
+        this.close();
+        if (s.id === 'cc') CC.show();
+        else if (s.id === 'notifications') NOTIFY.showCenter();
+        else WM.openBuiltin(s.id);
+      });
+      if (s.id === 'notifications' && typeof NOTIFY !== 'undefined') {
+        const unread = NOTIFY.history.filter(n => !n.read).length;
+        if (unread) {
+          const b = document.createElement('span');
+          b.className = 'start-tile-badge';
+          b.textContent = String(unread);
+          tile.querySelector('.start-tile-text').appendChild(b);
+        }
+      }
+      sys.appendChild(tile);
     }
     if (!q) {
       apps.innerHTML = '<div class="muted small" style="grid-column:1/-1;padding:4px 2px">Введите название в поиске или установите приложение из Каталога</div>';
@@ -123,17 +148,6 @@ const START = {
   launchFirst() {
     const first = OS.$('#start-sys .start-tile') || OS.$('#start-apps .start-tile');
     if (first) first.click();
-  },
-
-  // ------------------------------------------------------------------
-  //  Часы в трее
-  // ------------------------------------------------------------------
-  tick(now) {
-    const t = OS.$('#tray-time'), d = OS.$('#tray-date');
-    if (!t) return;
-    t.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    d.textContent = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
-    OS.$('#tray-clock').title = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '\nОткрыть центр управления';
   },
 
   // ------------------------------------------------------------------

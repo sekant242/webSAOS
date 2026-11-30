@@ -1,6 +1,7 @@
 'use strict';
 /**
- * notify.js — уведомления WebSAOS 2.0: всплывающие тосты + Центр уведомлений в трее.
+ * notify.js — уведомления WebSAOS 2.0: всплывающие тосты + Центр уведомлений
+ * (открывается из меню «Пуск»; счётчик непрочитанных — на кнопке «Пуск»).
  *
  *   notify('текст', 'info' | 'success' | 'error')  — глобальная функция (используется по всей ОС)
  *   NOTIFY.history                                  — список за сессию (новые сверху)
@@ -34,7 +35,7 @@ const NOTIFY = {
   },
 
   renderBadge() {
-    const badge = document.getElementById('tray-badge');
+    const badge = document.getElementById('start-badge');
     if (!badge) return;
     const unread = this.history.filter(n => !n.read).length;
     badge.textContent = String(unread);
