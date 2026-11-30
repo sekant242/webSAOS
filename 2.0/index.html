@@ -210,21 +210,6 @@
 <!-- ===================== Панель задач: кнопка Пуск + меню Пуск ===================== -->
 <div class="taskbar-container" id="taskbar-container">
   <div class="burger" id="burger-btn" onclick="START.toggle(event)" title="Пуск (Alt+S)"><span id="burger-icon">📱</span><span class="burger-badge" id="start-badge" style="display:none">0</span></div>
-  <div class="taskbar start-menu" id="start-menu">
-    <div class="start-search-wrap">
-      <input id="start-search" type="search" placeholder="🔍 Поиск приложений и файлов..." autocomplete="off" oninput="START.filter(this.value)" onkeydown="if(event.key==='Enter') START.launchFirst()">
-    </div>
-    <div class="start-section-title">Система</div>
-    <div class="start-grid" id="start-sys"></div>
-    <div class="start-section-title" id="start-apps-title">Приложения</div>
-    <div class="start-grid" id="start-apps"></div>
-    <div class="start-footer">
-      <div class="start-user" id="start-user"></div>
-      <button class="btn small" onclick="START.showHotkeys(event)" title="Горячие клавиши">⌨</button>
-      <button class="btn small" onclick="WM.openBuiltin('win-settings')" title="Настройки">⚙️</button>
-      <button class="btn small danger" onclick="OS.logout()" title="Выйти (сменить пользователя)">🚪</button>
-    </div>
-  </div>
 </div>
 
 <div id="notif-center" class="notif-center" onclick="event.stopPropagation()">

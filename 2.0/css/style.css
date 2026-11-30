@@ -140,30 +140,13 @@ code { font-family: ui-monospace, Consolas, monospace; background: rgba(128, 128
    Панель задач и меню «Пуск»
    -------------------------------------------------------------------------- */
 .taskbar-container { position: fixed; z-index: 99990; display: flex; gap: 10px; align-items: flex-end; }
-.burger { position: relative; width: 55px; height: 55px; background: var(--accent); border-radius: var(--btn-radius); display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 5px 15px rgba(0, 0, 0, var(--shadow-op)); z-index: 10000; color: #fff; flex-shrink: 0; font-weight: bold; user-select: none; }
+.burger { position: relative; width: 55px; height: 55px; background: var(--accent); border-radius: var(--btn-radius); display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 5px 15px rgba(0, 0, 0, var(--shadow-op)); z-index: 10000; color: #fff; flex-shrink: 0; font-weight: bold; user-select: none; touch-action: manipulation; }
 .burger:hover { filter: brightness(1.1); }
-.start-menu { position: absolute; left: 0; bottom: calc(100% + 10px); width: min(440px, calc(100vw - 40px)); max-height: min(620px, calc(100vh - 110px)); overflow-y: auto; background: rgba(var(--win-bg-rgb), var(--win-opacity)); backdrop-filter: blur(var(--glass-blur)); border-radius: var(--menu-radius); border: 1px solid var(--win-border); display: none; flex-direction: column; gap: 10px; padding: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, var(--shadow-op)); animation: a-fade .2s ease; }
-.start-menu.active { display: flex; }
-.start-menu::-webkit-scrollbar { width: 6px; }
-.start-menu::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, .5); border-radius: 3px; }
-.start-search-wrap input { width: 100%; margin: 0; padding: 10px 12px; border-radius: var(--btn-radius); }
-.start-section-title { font-size: 11px; font-weight: bold; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; padding: 0 2px; }
-.start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
-.start-tile { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--btn-radius); border: 1px solid transparent; background: rgba(128, 128, 128, .12); color: var(--text); cursor: pointer; text-align: left; min-width: 0; }
-.start-tile:hover { background: rgba(128, 128, 128, .3); border-color: var(--accent); }
-.start-tile-icon { font-size: 22px; flex-shrink: 0; width: 28px; text-align: center; }
-.start-tile-text { display: flex; flex-direction: column; min-width: 0; }
-.start-tile-text b { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.start-tile-text small { font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.start-footer { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(128, 128, 128, .2); }
-.start-user { flex: 1; font-weight: bold; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body[data-taskbar-pos="horizontal"] .taskbar-container { bottom: 20px; left: 20px; flex-direction: row; }
 body[data-taskbar-pos="vertical"] .taskbar-container { bottom: 20px; left: 20px; flex-direction: column; align-items: flex-start; }
-body[data-taskbar-pos="vertical"] .start-menu { left: calc(100% + 10px); bottom: 0; }
 
 /* Счётчик непрочитанных уведомлений на кнопке «Пуск» (отдельного трея с часами нет) */
 .burger-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: bold; display: none; align-items: center; justify-content: center; pointer-events: none; }
-.start-tile-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; }
 
 /* Центр уведомлений */
 .notif-center { position: fixed; right: 82px; bottom: 85px; width: min(360px, calc(100vw - 40px)); max-height: 70vh; display: none; flex-direction: column; background: rgba(var(--win-bg-rgb), var(--win-opacity)); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--win-border); border-radius: var(--menu-radius); box-shadow: 0 10px 40px rgba(0, 0, 0, var(--shadow-op)); z-index: 99999; overflow: hidden; animation: a-fade .2s ease; }
@@ -396,7 +379,6 @@ textarea, input[type="text"], input[type="password"], input[type="search"], .inp
 /* ---------- Общие для всех устройств ---------- */
 /* Убираем hover-эффекты там, где указатель — палец или пульт */
 input-touch .cm-item:hover, input-remote .cm-item:hover { background: none; }
-input-touch .start-tile:hover, input-remote .start-tile:hover { background: rgba(128, 128, 128, .12); }
 input-touch .btn:hover, input-remote .btn:hover { filter: none; }
 input-touch .ctrl-btn:hover, input-remote .ctrl-btn:hover { filter: none; }
 
@@ -416,14 +398,9 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
 .device-phone .desk-icon-img { width: 56px; height: 56px; font-size: 28px; }
 .device-phone .desk-icon-text { font-size: 12px; }
 
-.device-phone .burger { width: 60px; height: 60px; font-size: 26px; }
-.device-phone .start-menu { width: 100vw; height: 100vh; bottom: 0; left: 0; border-radius: 0; max-height: 100vh; }
+.device-phone .burger { width: 60px; height: 60px; font-size: 26px; touch-action: manipulation; }
 .device-phone body[data-taskbar-pos="horizontal"] .taskbar-container { bottom: 0; left: 0; width: 100%; flex-direction: row; justify-content: space-between; padding: 0 8px; }
 .device-phone body[data-taskbar-pos="vertical"] .taskbar-container { flex-direction: row; flex-wrap: wrap; }
-.device-phone .start-grid { grid-template-columns: repeat(2, 1fr); }
-.device-phone .start-tile { padding: 14px 10px; min-height: 64px; }
-.device-phone .start-tile-icon { font-size: 26px; width: 34px; }
-.device-phone .start-tile-text b { font-size: 14px; }
 
 .device-phone .window { min-width: 0; width: 94vw !important; }
 .device-phone .win-content { padding: 10px; }
@@ -459,13 +436,7 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
 .device-tv .desk-icon-img { width: 72px; height: 72px; font-size: 36px; margin-bottom: 8px; }
 .device-tv .desk-icon-text { font-size: 15px; font-weight: 600; }
 
-.device-tv .burger { width: 70px; height: 70px; font-size: 30px; }
-.device-tv .start-menu { width: min(700px, 92vw); max-height: 90vh; font-size: 16px; }
-.device-tv .start-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.device-tv .start-tile { padding: 16px 12px; min-height: 96px; border-width: 2px; }
-.device-tv .start-tile-icon { font-size: 32px; width: 44px; }
-.device-tv .start-tile-text b { font-size: 16px; }
-.device-tv .start-tile-text small { font-size: 13px; }
+.device-tv .burger { width: 70px; height: 70px; font-size: 30px; touch-action: manipulation; }
 
 .device-tv .window { min-width: 600px; }
 .device-tv .win-content { padding: 20px; font-size: 16px; }
