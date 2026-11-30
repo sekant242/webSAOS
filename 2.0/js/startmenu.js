@@ -37,7 +37,7 @@ const START = {
   // ------------------------------------------------------------------
   //  Открытие/закрытие
   // ------------------------------------------------------------------
-  isOpen() { return OS.$('#start-menu').classList.contains('active'); },
+  isOpen() { const m = OS.$('#start-menu'); return !!m && m.classList.contains('active'); },
 
   /** @param {Event} [e] событие клика; у pointer-события есть pointerType ('touch' | 'mouse' | 'pen') */
   toggle(e) {
@@ -77,13 +77,17 @@ const START = {
   },
 
   close() {
-    OS.$('#start-menu').classList.remove('active');
+    const m = OS.$('#start-menu');
+    if (!m) return;
+    m.classList.remove('active');
     if (HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'start') HOTKEYS.focusPop();
   },
 
   setUser() {
+    const el = OS.$('#start-user');
+    if (!el) return;
     const u = VFS.users[VFS.currentUser] || {};
-    OS.$('#start-user').textContent = VFS.currentUser ? `${u.icon || '👤'} ${VFS.currentUser}` : '';
+    el.textContent = VFS.currentUser ? `${u.icon || '👤'} ${VFS.currentUser}` : '';
   },
 
   // ------------------------------------------------------------------
