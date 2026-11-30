@@ -64,9 +64,22 @@ const START = {
     // Автофокус в поиск — только для мыши/клавиатуры: на телефоне или при тапе пальцем
     // он поднимал экранную клавиатуру (UI.autoFocus дополнительно сверяется с типом указателя)
     setTimeout(() => { try { UI.autoFocus(search, byTouch); } catch (_) { /* фокус не критичен */ } }, 30);
+
+    // ТВ-контекст навигации по плиткам Пуска
+    if (HOTKEYS.focusEnabled()) {
+      HOTKEYS.focusPush({
+        name: 'start',
+        container: menu,
+        sel: '.start-tile',
+        onActivate: (el) => el.click(),
+      });
+    }
   },
 
-  close() { OS.$('#start-menu').classList.remove('active'); },
+  close() {
+    OS.$('#start-menu').classList.remove('active');
+    if (HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'start') HOTKEYS.focusPop();
+  },
 
   setUser() {
     const u = VFS.users[VFS.currentUser] || {};

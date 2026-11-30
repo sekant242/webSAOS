@@ -39,6 +39,63 @@ const OS = {
   bootedAt: Date.now(),
   storage: { used: 0, quota: 0 },
 
+  /** Устройство: 'phone' | 'pc' | 'tv'. Вход: 'mouse' | 'touch' | 'remote' */
+  device: 'pc',
+  input: 'mouse',
+
+  /** Определить тип устройства и применить класс на <body> */
+  detectDevice() {
+    const ua = navigator.userAgent.toLowerCase();
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const tvUa = /smarttv|smart tv|\btv\b|webtv|googletv|hbbtv|tizen|webos|playstation|xbox/.test(ua);
+    const phoneUa = /android|iphone|ipad|ipod|mobile|blackberry|iemobile|opera mini/.test(ua);
+
+    let type = 'pc';
+    let input = 'mouse';
+
+    // Явный выбор пользователя имеет приоритет
+    if (VFS.config && VFS.config.device) {
+      type = VFS.config.device;
+    } else if (tvUa && w >= 1280 && h >= 720) {
+      type = 'tv';
+    } else if (phoneUa || w <= 768) {
+      type = 'phone';
+    }
+
+    if (type === 'tv') input = 'remote';
+    else if (type === 'phone' || touch) input = 'touch';
+    else input = 'mouse';
+
+    this.device = type;
+    this.input = input;
+
+    document.body.classList.remove('device-phone', 'device-pc', 'device-tv', 'input-mouse', 'input-touch', 'input-remote');
+    document.body.classList.add('device-' + type);
+    document.body.classList.add('input-' + input);
+
+    // taskbar position по умолчанию для ТВ/телефона
+    if (!VFS.config.theme) VFS.config.theme = {};
+    if (!VFS.config.theme.taskbarPos) {
+      VFS.config.theme.taskbarPos = type === 'tv' ? 'horizontal' : 'horizontal';
+    }
+    document.body.setAttribute('data-taskbar-pos', VFS.config.theme.taskbarPos);
+  },
+
+  /** Вручную задать тип устройства (используется в Центре управления) */
+  setDevice(type) {
+    if (type !== 'phone' && type !== 'pc' && type !== 'tv') return;
+    VFS.config.device = type;
+    this.detectDevice();
+    saveProfile();
+    this.applySettings();
+    // При смене типа устройства сбрасываем стек ТВ-навигации
+    if (HOTKEYS && typeof HOTKEYS.focusClear === 'function') HOTKEYS.focusClear();
+    notify('Устройство: ' + { phone: 'Телефон', pc: 'ПК', tv: 'ТВ' }[type], 'success');
+  },
+
   /** Значения CSS-переменных по умолчанию (тёмная тема) */
   defaultVars: {
     '--accent': '#2b8cff',
@@ -152,6 +209,7 @@ const OS = {
     TASKMAN.init();
     CC.init();
 
+    this.detectDevice();
     this.renderUsersGrid();
     this.tickClock();
     setInterval(() => this.tickClock(), 1000);
@@ -553,12 +611,21 @@ const CC = {
     this.syncUI();
     START.close();
     NOTIFY.hideCenter();
+    if (HOTKEYS && HOTKEYS.focusEnabled()) {
+      HOTKEYS.focusPush({
+        name: 'cc',
+        container: this.el,
+        sel: 'button, select, input[type="range"], input[type="color"], input[type="checkbox"]',
+        onActivate: (el) => el.click(),
+      });
+    }
   },
 
   hide() {
     if (!this.isVisible() || this.el.classList.contains('cc-closing')) return;
     this.el.classList.add('cc-closing');
     setTimeout(() => { this.el.style.display = 'none'; this.el.classList.remove('cc-closing'); }, 250);
+    if (HOTKEYS && HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'cc') HOTKEYS.focusPop();
   },
 
   /** Перетаскивание за заголовок */
@@ -606,6 +673,8 @@ const CC = {
     OS.byId('cc-theme-mode').checked = !!t.isLightMode;
     OS.byId('sel-anim-open').value = t.openAnim || 'anim-fade';
     OS.byId('sel-anim-move').value = t.moveAnim || 'move-none';
+    const devSel = OS.byId('cc-device');
+    if (devSel) devSel.value = OS.device || 'pc';
     const setRange = (id, val) => { const el = OS.byId(id); if (el && val !== undefined && val !== null && !Number.isNaN(val)) el.value = val; };
     setRange('cc-accent', t['--accent']);
     setRange('cc-border', t['--win-border']);

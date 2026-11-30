@@ -387,11 +387,152 @@ textarea, input[type="text"], input[type="password"], input[type="search"], .inp
 @keyframes a-page { from { opacity: 0; transform: perspective(800px) rotateY(-30deg); } to { opacity: 1; transform: perspective(800px) rotateY(0deg); } }
 
 /* --------------------------------------------------------------------------
-   Адаптивность для узких экранов
+   Адаптивность под устройства: телефон / ПК / ТВ
+   Классы device-phone / device-pc / device-tv и input-mouse / input-touch /
+   input-remote ставятся ядром (OS.device). ТВ — это 10-foot интерфейс с
+   управлением с пульта: крупный текст, фокус-кольца, никаких hover.
    -------------------------------------------------------------------------- */
-@media (max-width: 720px) {
-  .tm-cols { grid-template-columns: 1fr; }
-  .fm-sidebar { width: 120px; }
-  .start-menu { width: calc(100vw - 40px); }
-  .window { min-width: 0; }
+
+/* ---------- Общие для всех устройств ---------- */
+/* Убираем hover-эффекты там, где указатель — палец или пульт */
+input-touch .cm-item:hover, input-remote .cm-item:hover { background: none; }
+input-touch .start-tile:hover, input-remote .start-tile:hover { background: rgba(128, 128, 128, .12); }
+input-touch .btn:hover, input-remote .btn:hover { filter: none; }
+input-touch .ctrl-btn:hover, input-remote .ctrl-btn:hover { filter: none; }
+
+/* Фокус-кольцо для навигации с клавиатуры / пульта (всегда видно) */
+input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--btn-radius);
+}
+
+/* ---------- Телефон ---------- */
+.device-phone {
+  --text-size: 13px;
+}
+.device-phone .desktop-icons { height: calc(100% - 160px); }
+.device-phone .desk-icon { width: 76px; }
+.device-phone .desk-icon-img { width: 56px; height: 56px; font-size: 28px; }
+.device-phone .desk-icon-text { font-size: 12px; }
+
+.device-phone .burger { width: 60px; height: 60px; font-size: 26px; }
+.device-phone .start-menu { width: 100vw; height: 100vh; bottom: 0; left: 0; border-radius: 0; max-height: 100vh; }
+.device-phone body[data-taskbar-pos="horizontal"] .taskbar-container { bottom: 0; left: 0; width: 100%; flex-direction: row; justify-content: space-between; padding: 0 8px; }
+.device-phone body[data-taskbar-pos="vertical"] .taskbar-container { flex-direction: row; flex-wrap: wrap; }
+.device-phone .start-grid { grid-template-columns: repeat(2, 1fr); }
+.device-phone .start-tile { padding: 14px 10px; min-height: 64px; }
+.device-phone .start-tile-icon { font-size: 26px; width: 34px; }
+.device-phone .start-tile-text b { font-size: 14px; }
+
+.device-phone .window { min-width: 0; width: 94vw !important; }
+.device-phone .win-content { padding: 10px; }
+.device-phone .term-body { font-size: 14px; }
+.device-phone .term-input-wrapper input { font-size: 16px; } /* не даёт iOS уменьшать шрифт и масштабировать */
+
+.device-phone .fm-item { width: 110px; padding: 10px 4px; }
+.device-phone .fm-item .fm-icon { font-size: 34px; }
+.device-phone .app-row { padding: 10px 12px; }
+.device-phone .store-card { padding: 14px; gap: 14px; }
+
+.device-phone .cc-section { padding: 12px; gap: 8px; }
+.device-phone .cc-slider-group label { font-size: 13px; }
+
+.device-phone .notif-center { width: 100vw; right: 0; bottom: 0; border-radius: 0; max-height: 100vh; }
+.device-phone #control-center { width: 100vw; right: 0; bottom: 0; border-radius: 0; max-height: 100vh; }
+
+.device-phone .alttab-tile { width: 150px; padding: 14px 8px; }
+.device-phone .alttab-icon { font-size: 40px; }
+
+/* ---------- ТВ (10-foot UI, управление с пульта) ---------- */
+.device-tv {
+  --text-size: 16px;
+  --icon-size: 64px;
+}
+/* Курсор скрыт при управлении с пульта */
+.device-tv.input-remote { cursor: none; }
+.device-tv.input-remote button, .device-tv.input-remote a { cursor: none; }
+
+.device-tv .desktop { filter: none; transform: none; }
+.device-tv .desktop-icons { height: calc(100% - 200px); }
+.device-tv .desk-icon { width: 120px; }
+.device-tv .desk-icon-img { width: 72px; height: 72px; font-size: 36px; margin-bottom: 8px; }
+.device-tv .desk-icon-text { font-size: 15px; font-weight: 600; }
+
+.device-tv .burger { width: 70px; height: 70px; font-size: 30px; }
+.device-tv .start-menu { width: min(700px, 92vw); max-height: 90vh; font-size: 16px; }
+.device-tv .start-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.device-tv .start-tile { padding: 16px 12px; min-height: 96px; border-width: 2px; }
+.device-tv .start-tile-icon { font-size: 32px; width: 44px; }
+.device-tv .start-tile-text b { font-size: 16px; }
+.device-tv .start-tile-text small { font-size: 13px; }
+
+.device-tv .window { min-width: 600px; }
+.device-tv .win-content { padding: 20px; font-size: 16px; }
+.device-tv .win-header { height: 56px; font-size: 16px; }
+.device-tv .ctrl-btn { width: 40px; height: 40px; font-size: 16px; }
+.device-tv .win-title-text { font-size: 16px; }
+
+.device-tv .term-body { font-size: 17px; }
+.device-tv .term-output { font-size: 17px; }
+.device-tv .term-input-wrapper input { font-size: 18px; }
+.device-tv .term-prompt { font-size: 17px; }
+
+.device-tv .fm-item { width: 140px; padding: 14px 6px; }
+.device-tv .fm-item .fm-icon { font-size: 42px; }
+.device-tv .fm-item .fm-name { font-size: 15px; }
+
+.device-tv .app-row { padding: 14px 16px; gap: 18px; }
+.device-tv .app-row-icon { width: 56px; height: 56px; font-size: 28px; }
+.device-tv .store-card { padding: 16px; gap: 18px; font-size: 15px; }
+.device-tv .store-icon { width: 64px; height: 64px; font-size: 36px; }
+
+.device-tv .btn { padding: 14px 20px; font-size: 16px; min-height: 52px; }
+.device-tv .btn.small { padding: 10px 16px; font-size: 14px; min-height: 44px; }
+.device-tv .ctrl-close { width: 40px; height: 40px; }
+
+.device-tv .cc-section { padding: 16px; gap: 14px; }
+.device-tv .cc-slider-group label { font-size: 15px; }
+.device-tv .cc-slider-group input[type="range"] { height: 28px; }
+.device-tv .cc-slider-group input[type="color"] { width: 44px; height: 44px; }
+.device-tv .cc-slider-group select { padding: 10px; font-size: 15px; }
+
+.device-tv .modal { font-size: 16px; }
+.device-tv .modal-body { padding: 24px; font-size: 16px; }
+.device-tv .modal-input { font-size: 16px; padding: 14px; }
+.device-tv .modal-footer .btn { min-width: 130px; padding: 14px 24px; font-size: 16px; }
+
+.device-tv .notif-center { width: min(520px, 92vw); right: 40px; bottom: 40px; font-size: 15px; border-radius: var(--win-radius); }
+.device-tv #control-center { width: min(460px, 92vw); right: 40px; bottom: 40px; font-size: 15px; border-radius: var(--win-radius); }
+.device-tv .toast { font-size: 16px; padding: 14px 24px; }
+
+.device-tv .alttab { font-size: 16px; }
+.device-tv .alttab-title { font-size: 16px; padding: 12px 20px; }
+.device-tv .alttab-tile { width: 200px; padding: 18px 12px; border-width: 3px; }
+.device-tv .alttab-icon { font-size: 48px; }
+.device-tv .alttab-name { font-size: 16px; }
+
+.device-tv .tm-row { padding: 12px 16px; font-size: 15px; }
+.device-tv .tm-row .tm-icon { font-size: 26px; width: 40px; }
+
+.device-tv .about { font-size: 16px; }
+.device-tv .about-logo { font-size: 30px; }
+
+/* Безопасные зоны ТВ (overscan) — отступы от краёв экрана */
+.device-tv .desktop-icons { padding: 40px; }
+.device-tv .taskbar-container { margin: 30px; }
+.device-tv .notif-center, .device-tv #control-center { margin: 30px; }
+
+/* ---------- ПК (мышь) — уточнения ---------- */
+.device-pc .desk-icon { touch-action: manipulation; }
+
+/* Кроссбраузерные safe-area inset для ТВ и телефонов с вырезом экрана */
+@supports (padding: max(0px)) {
+  .device-tv .desktop-icons,
+  .device-phone .desktop-icons {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+  }
 }

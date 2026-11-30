@@ -16,6 +16,23 @@ const DESK = {
         UI.showMenu('#context-menu', e);
       }
     });
+    // ТВ-контекст навигации по иконкам рабочего стола (базовый, всегда внизу стека)
+    if (HOTKEYS && HOTKEYS.focusEnabled()) {
+      HOTKEYS.focusPush({
+        name: 'desktop',
+        container: this.cont,
+        sel: '.desk-icon',
+        onActivate: (el) => {
+          const id = el.dataset.id;
+          if (el.classList.contains('folder')) {
+            const f = VFS.folders[id];
+            if (f) WM.openFolder(id, f.name);
+          } else {
+            WM.runApp(id, VFS.apps[id]);
+          }
+        },
+      });
+    }
   },
 
   clear() { if (this.cont) this.cont.innerHTML = ''; },

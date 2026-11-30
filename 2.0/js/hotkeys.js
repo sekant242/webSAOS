@@ -6,11 +6,89 @@
  *   Alt+D — свернуть все окна                 Esc   — закрыть меню/панель/диалог
  *   Alt+Tab (на macOS/Linux) или Alt+X (везде) — переключатель окон:
  *   удерживайте Alt, нажимайте Tab/X для перебора, отпустите Alt для выбора.
+ *
+ *   ТВ / пульт (OS.device === 'tv'):
+ *   Стрелки без Alt — навигация фокусом по текущей панели (Пуск, окна, диалоги, ЦУ)
+ *   Enter — активация focused элемента, Esc — назад / закрыть
  */
 
 const HOTKEYS = {
   _altTab: null,
   _hiddenByShowDesktop: [],
+
+  // ---------- ТВ-фокус ----------
+  /** Стек контекстов навигации для пульта. Каждый: { name, sel, container, onActivate } */
+  _focusStack: [],
+
+  focusEnabled() { return OS && OS.device === 'tv'; },
+
+  /** Внедрить контекст навигации (верхний получает стрелки) */
+  focusPush(ctx) {
+    if (!this.focusEnabled()) return;
+    this._focusStack.push(ctx);
+    this.focusRender();
+  },
+
+  focusPop() {
+    if (this._focusStack.length) this._focusStack.pop();
+    this.focusRender();
+  },
+
+  focusClear() {
+    this._focusStack = [];
+    this.focusRender();
+  },
+
+  focusCurrent() { return this._focusStack[this._focusStack.length - 1]; },
+
+  /** Построить список фокусируемых элементов для селектора внутри контейнера */
+  focusItems(ctx) {
+    const root = ctx.container || document.body;
+    const items = Array.from(root.querySelectorAll(ctx.sel));
+    return items.filter(el => el.offsetParent !== null || el.classList.contains('start-tile'));
+  },
+
+  focusRender() {
+    // Убрать подсветку у всех
+    document.querySelectorAll('[data-focus]').forEach(el => {
+      delete el.dataset.focus;
+    });
+    const ctx = this.focusCurrent();
+    if (!ctx) return;
+    const items = this.focusItems(ctx);
+    if (!items.length) return;
+    const index = Math.max(0, Math.min(ctx.index || 0, items.length - 1));
+    ctx.index = index;
+    const el = items[index];
+    if (el) {
+      el.dataset.focus = '1';
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      try { el.focus({ preventScroll: true }); } catch (_) {}
+    }
+  },
+
+  focusMove(dir) {
+    const ctx = this.focusCurrent();
+    if (!ctx) return false;
+    const items = this.focusItems(ctx);
+    if (!items.length) return false;
+    ctx.index = (ctx.index || 0) + dir;
+    if (ctx.index < 0) ctx.index = items.length - 1;
+    if (ctx.index >= items.length) ctx.index = 0;
+    this.focusRender();
+    return true;
+  },
+
+  focusActivate() {
+    const ctx = this.focusCurrent();
+    if (!ctx) return false;
+    const items = this.focusItems(ctx);
+    const el = items[ctx.index || 0];
+    if (!el) return false;
+    if (typeof ctx.onActivate === 'function') return ctx.onActivate(el, ctx.index || 0);
+    el.click();
+    return true;
+  },
 
   init() {
     document.addEventListener('keydown', e => this.onKeyDown(e));
@@ -19,6 +97,26 @@ const HOTKEYS = {
   },
 
   onKeyDown(e) {
+    // ---------- ТВ: навигация фокусом (стрелки без Alt) ----------
+    if (this.focusEnabled() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
+      if (isInput && e.target.closest('.modal-input, .term-input-wrapper input, #start-search')) return;
+      e.preventDefault();
+      const dir = (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 1;
+      this.focusMove(dir);
+      return;
+    }
+
+    // ---------- ТВ: Enter активирует focused ----------
+    if (this.focusEnabled() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key === 'Enter') {
+      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
+      if (isInput && (e.target.closest('.modal-input') || e.target.closest('#start-search'))) return;
+      e.preventDefault();
+      this.focusActivate();
+      return;
+    }
+
     // ---------- Alt+Tab / Alt+X: переключатель окон ----------
     if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Tab' || e.code === 'KeyX')) {
       e.preventDefault();
