@@ -12,8 +12,13 @@
 .theme-retro .win-header { background: #fff; color: #000; border-bottom: 2px solid #000; border-radius: 0; justify-content: center; text-transform: uppercase; }
 .theme-retro .ctrl-btn { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; font-family: monospace; }
 .theme-retro .start-menu { border-radius: 0; border: 2px solid #000; background: #fff; color: #000; }
+.theme-retro #windows-widget { background: #fff !important; border: 2px solid #000 !important; border-radius: 0 !important; box-shadow: none !important; }
+.theme-retro .ww-icon { border-radius: 0; background: #fff; border: 1px solid #000; }
 
 /* --- Classic (Windows 95, 98, 2000) --- */
+.theme-classic #windows-widget { background: #c0c0c0 !important; border: 2px outset #dfdfdf !important; border-radius: 0 !important; box-shadow: none !important; }
+.theme-classic .ww-icon { background: #c0c0c0; border: 2px outset #dfdfdf; border-radius: 0; }
+.theme-classic .ww-icon.minimized { opacity: .6; border-style: outset; }
 .theme-classic * { font-family: 'Tahoma', 'MS Sans Serif', sans-serif; }
 .theme-classic .window, .theme-classic .modal { border: 2px outset #dfdfdf; border-radius: 0 !important; background: #c0c0c0; box-shadow: 2px 2px 5px rgba(0, 0, 0, .5); }
 .theme-classic .win-header { background: #000080; color: #fff; border: none; border-radius: 0; font-weight: bold; }
@@ -153,7 +158,7 @@
 /* --- Ubuntu --- */
 .theme-ubuntu .taskbar-container { top: 0; left: 0; bottom: 0; height: 100vh; width: 56px; flex-direction: column !important; padding: 8px 0; gap: 8px; align-items: center; background: rgba(30, 30, 30, .92); border-right: 1px solid #000; }
 .theme-ubuntu .burger { border-radius: 50%; background: transparent; margin-bottom: 12px; width: 40px; height: 40px; box-shadow: none; }
-.theme-ubuntu .start-menu { left: calc(100% + 8px); bottom: 0 !important; }
+.theme-ubuntu .start-menu { left: 64px; bottom: 20px !important; }
 .theme-ubuntu .win-header { background: #333; color: #fff; }
 .theme-ubuntu .win-controls { position: absolute; left: 10px; gap: 5px; }
 .theme-ubuntu .ctrl-btn { border-radius: 50%; color: transparent; width: 16px; height: 16px; background: #555; }

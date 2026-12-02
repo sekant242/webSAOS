@@ -10,19 +10,38 @@ const DESK = {
   init() {
     this.cont = OS.$('#desktop-icons');
     // Меню на пустом месте стола (правый клик / долгое нажатие на тач-устройствах)
+    let lpTimer = null, lpFired = false;
+    const onEmpty = t => t && (t.id === 'desktop' || t.id === 'desktop-icons');
     document.addEventListener('contextmenu', e => {
-      if (VFS.currentUser && (e.target.id === 'desktop' || e.target.id === 'desktop-icons')) {
+      // на iOS/Android contextmenu может не приходить — тогда меню уже открыто долгим тапом
+      if (lpFired) { lpFired = false; e.preventDefault(); return; }
+      if (VFS.currentUser && onEmpty(e.target)) {
         e.preventDefault();
         UI.showMenu('#context-menu', e);
       }
     });
+    // Долгое нажатие (≈550 мс) на пустом месте стола — для тач-устройств без contextmenu
+    document.addEventListener('touchstart', e => {
+      if (!VFS.currentUser || !onEmpty(e.target) || !e.touches[0]) return;
+      const p = e.touches[0];
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(() => {
+        lpFired = true;
+        UI.showMenu('#context-menu', { clientX: p.clientX, clientY: p.clientY });
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 550);
+    }, { passive: true });
+    document.addEventListener('touchmove', e => { clearTimeout(lpTimer); }, { passive: true });
+    document.addEventListener('touchend', () => clearTimeout(lpTimer), { passive: true });
+    document.addEventListener('touchcancel', () => clearTimeout(lpTimer), { passive: true });
     // ТВ-контекст навигации по иконкам рабочего стола (базовый, всегда внизу стека)
     if (HOTKEYS && HOTKEYS.focusEnabled()) {
       HOTKEYS.focusPush({
         name: 'desktop',
-        container: this.cont,
-        sel: '.desk-icon',
+        container: document.body,
+        sel: '#desktop-icons .desk-icon, #burger-btn',
         onActivate: (el) => {
+          if (el.id === 'burger-btn') { START.toggle(); return; }
           const id = el.dataset.id;
           if (el.classList.contains('folder')) {
             const f = VFS.folders[id];
@@ -41,7 +60,7 @@ const DESK = {
   /** Размер ячейки сетки иконок по умолчанию (колонки слева направо) */
   cellSize() {
     const s = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--icon-size')) || 54;
-    return { w: s + 16, h: s + 52 };
+    return { w: s + 34, h: s + 52 };
   },
 
   /** Отрисовать все иконки. Сохранённые позиции сохраняются, остальные раскладываются по свободным ячейкам. */

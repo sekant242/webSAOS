@@ -3,8 +3,17 @@
  * (В 1.13 воркер пытались регистрировать из blob: URL — браузеры это запрещают.)
  */
 'use strict';
-const CACHE = 'websaos-2.0-v3';
-const PRECACHE = ['./', 'index.html', 'css/style.css', 'css/themes.css', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'websaos-2.0-v7';
+// Версия должна совпадать с ?v= в index.html: иначе офлайн-кэш не найдёт файлы
+const V = '2.0.5';
+const PRECACHE = [
+  './', 'index.html', 'icon.svg', 'manifest.webmanifest',
+  `css/style.css?v=${V}`, `css/themes.css?v=${V}`,
+  `js/vfs.js?v=${V}`, `js/themes.js?v=${V}`, `js/game_service.js?v=${V}`, `js/core.js?v=${V}`,
+  `js/modal.js?v=${V}`, `js/notify.js?v=${V}`, `js/api.js?v=${V}`, `js/windows.js?v=${V}`,
+  `js/desktop.js?v=${V}`, `js/apps.js?v=${V}`, `js/store.js?v=${V}`, `js/filemanager.js?v=${V}`,
+  `js/terminal.js?v=${V}`, `js/startmenu.js?v=${V}`, `js/taskmanager.js?v=${V}`, `js/hotkeys.js?v=${V}`,
+];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -37,6 +46,6 @@ self.addEventListener('fetch', e => {
       })
       // Офлайн-резерв: тот же файл из кэша; index.html — только для переходов по страницам
       // (раньше HTML мог уйти вместо .js — скрипт падал с SyntaxError).
-      .catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))),
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))),
   );
 });

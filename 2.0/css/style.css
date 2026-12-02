@@ -26,7 +26,7 @@
 }
 
 * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; transition: background-color .25s, color .25s, border-color .25s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: #000; color: var(--text); user-select: none; }
+html, body { height: 100%; margin: 0; overflow: hidden; overflow: clip; background: #000; color: var(--text); user-select: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 hr { border: none; border-top: 1px solid rgba(128, 128, 128, .25); margin: 8px 0; }
 code { font-family: ui-monospace, Consolas, monospace; background: rgba(128, 128, 128, .15); padding: 1px 5px; border-radius: 4px; }
@@ -68,7 +68,7 @@ code { font-family: ui-monospace, Consolas, monospace; background: rgba(128, 128
    -------------------------------------------------------------------------- */
 .desktop { position: fixed; inset: 0; background-color: #0f1720; background-size: cover; background-position: center; background-repeat: no-repeat; filter: blur(var(--blur)); transform: scale(1.02); z-index: 1; }
 .desktop-icons { position: fixed; top: 0; left: 0; width: 100%; height: calc(100% - 120px); z-index: 10; overflow: hidden; pointer-events: none; }
-.desk-icon { width: calc(var(--icon-size) + 16px); display: flex; flex-direction: column; align-items: center; cursor: pointer; position: absolute; pointer-events: auto; touch-action: none; transition: transform .1s, opacity .2s; }
+.desk-icon { width: calc(var(--icon-size) + 34px); display: flex; flex-direction: column; align-items: center; cursor: pointer; position: absolute; pointer-events: auto; touch-action: none; transition: transform .1s, opacity .2s; }
 .desk-icon.dragging { opacity: .7; transform: scale(1.05); z-index: 100; }
 .desk-icon-img { position: relative; width: var(--icon-size); height: var(--icon-size); background: rgba(128, 128, 128, .3); backdrop-filter: blur(5px); border-radius: var(--btn-radius); display: flex; align-items: center; justify-content: center; font-size: calc(var(--icon-size) / 2); margin-bottom: 5px; border: 1px solid var(--win-border); box-shadow: 0 4px 10px rgba(0, 0, 0, var(--shadow-op)); pointer-events: none; }
 .desk-icon-text { font-size: var(--text-size); text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); color: #fff; word-break: break-word; font-weight: 500; pointer-events: none; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -82,7 +82,7 @@ code { font-family: ui-monospace, Consolas, monospace; background: rgba(128, 128
 /* --------------------------------------------------------------------------
    Уведомления (тосты)
    -------------------------------------------------------------------------- */
-#toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 90vw; }
+#toast-container { position: fixed; top: 88px; left: 50%; transform: translateX(-50%); z-index: 99995; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 90vw; }
 .toast { background: rgba(var(--win-bg-rgb), .92); backdrop-filter: blur(10px); color: var(--text); padding: 10px 20px; border-radius: var(--menu-radius); font-size: calc(var(--text-size) + 2px); box-shadow: 0 4px 15px rgba(0, 0, 0, var(--shadow-op)); border: 1px solid var(--win-border); opacity: 0; animation: toastIn .3s forwards; }
 .toast.error { border-color: var(--danger); }
 .toast.success { border-color: var(--success); }
@@ -148,6 +148,35 @@ body[data-taskbar-pos="vertical"] .taskbar-container { bottom: 20px; left: 20px;
 /* Счётчик непрочитанных уведомлений на кнопке «Пуск» (отдельного трея с часами нет) */
 .burger-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: bold; display: none; align-items: center; justify-content: center; pointer-events: none; }
 
+/* --------------------------------------------------------------------------
+   Меню «Пуск» (position: fixed относительно вьюпорта; на ТВ/телефоне — свои позиции)
+   -------------------------------------------------------------------------- */
+.start-body.scrollable { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent 100%); }
+.start-menu { position: fixed; left: 20px; bottom: 92px; width: min(560px, calc(100vw - 40px)); max-height: min(80vh, 680px); display: none; flex-direction: column; background: rgba(var(--win-bg-rgb), .97); backdrop-filter: blur(calc(var(--glass-blur) + 5px)); border: 1px solid var(--win-border); border-radius: var(--menu-radius); box-shadow: 0 20px 60px rgba(0, 0, 0, calc(var(--shadow-op) * 1.3)); z-index: 100000; overflow: hidden; transform-origin: 20% 100%; animation: startIn .18s ease; }
+.start-menu.active { display: flex; }
+@keyframes startIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.start-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 8px; }
+.start-user { font-weight: 700; font-size: calc(var(--text-size) + 4px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-search { margin: 0 14px 8px; width: calc(100% - 28px); padding: 9px 12px; border-radius: var(--btn-radius); border: 1px solid var(--win-border); background: rgba(128, 128, 128, .15); color: var(--text); font-size: calc(var(--text-size) + 2px); outline: none; }
+.start-search:focus { border-color: var(--accent); }
+.start-body { padding: 4px 14px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.start-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); font-weight: 700; margin-top: 4px; }
+.start-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.start-tile { position: relative; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--btn-radius); background: rgba(128, 128, 128, .1); color: var(--text); text-align: left; cursor: pointer; font-size: calc(var(--text-size) + 2px); transition: background .15s, border-color .15s, transform .15s; }
+.start-tile:hover { background: rgba(128, 128, 128, .22); border-color: var(--win-border); }
+.start-tile:active { transform: scale(.98); }
+.start-tile-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
+.start-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.start-tile-text b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-tile-text small { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-tile-badge { position: absolute; top: 5px; right: 7px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.start-footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(128, 128, 128, .2); background: rgba(128, 128, 128, .06); }
+.start-footer .btn { width: auto; margin: 0; padding: 7px 10px; font-size: 11px; }
+
+/* Видимый фокус для навигации с пульта / клавиатуры (ТВ-режим) */
+[data-focus="1"] { outline: 3px solid var(--accent) !important; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(43, 140, 255, .22), 0 0 28px rgba(43, 140, 255, .45); z-index: 20; }
+body.device-tv [data-focus="1"] { outline-width: 4px !important; outline-offset: 4px; box-shadow: 0 0 0 8px rgba(43, 140, 255, .3), 0 0 30px rgba(43, 140, 255, .65); }
+
 /* Центр уведомлений */
 .notif-center { position: fixed; right: 82px; bottom: 85px; width: min(360px, calc(100vw - 40px)); max-height: 70vh; display: none; flex-direction: column; background: rgba(var(--win-bg-rgb), var(--win-opacity)); backdrop-filter: blur(var(--glass-blur)); border: 1px solid var(--win-border); border-radius: var(--menu-radius); box-shadow: 0 10px 40px rgba(0, 0, 0, var(--shadow-op)); z-index: 99999; overflow: hidden; animation: a-fade .2s ease; }
 .nc-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(128, 128, 128, .2); }
@@ -170,7 +199,8 @@ body[data-taskbar-pos="vertical"] .taskbar-container { bottom: 20px; left: 20px;
 
 .win-header { height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; background: rgba(128, 128, 128, .1); cursor: move; border-bottom: 1px solid rgba(128, 128, 128, .1); flex-shrink: 0; touch-action: none; user-select: none; }
 .win-header > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; font-weight: 500; }
-.win-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.win-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+.win-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .win-badge { font-size: 12px; cursor: help; }
 .win-controls { display: flex; gap: 5px; flex-shrink: 0; }
 .ctrl-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(128, 128, 128, .2); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; padding: 0; }
@@ -394,15 +424,18 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
   --text-size: 13px;
 }
 .device-phone .desktop-icons { height: calc(100% - 160px); }
-.device-phone .desk-icon { width: 76px; }
+.device-phone .desk-icon { width: 88px; }
 .device-phone .desk-icon-img { width: 56px; height: 56px; font-size: 28px; }
 .device-phone .desk-icon-text { font-size: 12px; }
 
 .device-phone .burger { width: 60px; height: 60px; font-size: 26px; touch-action: manipulation; }
-.device-phone body[data-taskbar-pos="horizontal"] .taskbar-container { bottom: 0; left: 0; width: 100%; flex-direction: row; justify-content: space-between; padding: 0 8px; }
-.device-phone body[data-taskbar-pos="vertical"] .taskbar-container { flex-direction: row; flex-wrap: wrap; }
+body.device-phone[data-taskbar-pos="horizontal"] .taskbar-container { bottom: 0; left: 0; width: 100%; flex-direction: row; justify-content: flex-start; padding: 0 8px calc(6px + env(safe-area-inset-bottom)); }
+body.device-phone[data-taskbar-pos="vertical"] .taskbar-container { bottom: 0; left: 0; width: 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; padding: 0 8px calc(6px + env(safe-area-inset-bottom)); }
 
-.device-phone .window { min-width: 0; width: 94vw !important; }
+/* Окно на телефоне всегда целиком в экране: ширину/позицию подгоняет WM.fitWindow() */
+.device-phone .window { min-width: 0; max-width: calc(100vw - 16px) !important; max-height: calc(100vh - 84px); }
+.device-phone .win-header { height: 52px; }
+.device-phone .ctrl-btn { width: 44px; height: 44px; font-size: 15px; }
 .device-phone .win-content { padding: 10px; }
 .device-phone .term-body { font-size: 14px; }
 .device-phone .term-input-wrapper input { font-size: 16px; } /* не даёт iOS уменьшать шрифт и масштабировать */
@@ -410,13 +443,36 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
 .device-phone .fm-item { width: 110px; padding: 10px 4px; }
 .device-phone .fm-item .fm-icon { font-size: 34px; }
 .device-phone .app-row { padding: 10px 12px; }
-.device-phone .store-card { padding: 14px; gap: 14px; }
+.device-phone .store-card { padding: 12px; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.device-phone .store-icon { width: 56px; height: 56px; font-size: 30px; }
+.device-phone .store-info { flex: 1 1 calc(100% - 76px); }
+.device-phone .store-desc { font-size: 13px; }
+.device-phone .store-actions { flex: 1 1 100%; gap: 8px; }
+.device-phone .store-actions .btn { flex: 1 1 auto; min-height: 44px !important; justify-content: center; padding: 10px 12px; }
 
 .device-phone .cc-section { padding: 12px; gap: 8px; }
 .device-phone .cc-slider-group label { font-size: 13px; }
 
 .device-phone .notif-center { width: 100vw; right: 0; bottom: 0; border-radius: 0; max-height: 100vh; }
-.device-phone #control-center { width: 100vw; right: 0; bottom: 0; border-radius: 0; max-height: 100vh; }
+.device-phone #control-center { position: fixed; width: 100vw; right: 0; bottom: 0; border-radius: 0; max-height: 100vh; }
+
+/* Меню «Пуск» на телефоне — шторка на всю ширину над панелью задач */
+body.device-phone .start-menu { position: fixed; left: 0 !important; right: 0; width: auto; bottom: 78px !important; max-height: 76vh; border-radius: var(--menu-radius) var(--menu-radius) 0 0; }
+.device-phone .start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.device-phone .start-tile { min-height: 54px; }
+@media (max-width: 430px) {
+  .device-phone .start-tile { font-size: 13px; padding-left: 10px; padding-right: 8px; gap: 8px; }
+  .device-phone .start-tile .start-tile-icon { font-size: 18px; }
+}
+.device-phone #toast-container { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
+.device-phone .toast { font-size: 13px; padding: 8px 14px; max-width: 86vw; }
+.device-phone .start-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.device-phone .start-footer .btn { min-height: 44px; padding: 10px 14px; font-size: 13px; }
+.device-phone .btn.small { min-height: 40px; }
+.device-phone .start-footer .btn.small { min-height: 44px; }
+.device-phone .fm-tab { padding: 12px 10px; }
+.device-phone .settings-row { padding: 14px 16px; }
+.device-phone .cm-item { padding: 12px 14px; }
 
 .device-phone .alttab-tile { width: 150px; padding: 14px 8px; }
 .device-phone .alttab-icon { font-size: 40px; }
@@ -445,6 +501,16 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
 .device-tv .win-title-text { font-size: 16px; }
 
 .device-tv .term-body { font-size: 17px; }
+/* ТВ: базовые размеры текста и контролов — читаемость с 3 метров */
+.device-tv .win-content { font-size: 15px; }
+.device-tv .btn { font-size: 15px; padding: 9px 16px; }
+.device-tv .btn.small { font-size: 14px; }
+.device-tv input, .device-tv textarea, .device-tv select { font-size: 15px; }
+.device-tv .fm-item, .device-tv .app-row, .device-tv .settings-row, .device-tv .tm-row { font-size: 15px; }
+.device-tv .muted.small, .device-tv .small { font-size: 13px; }
+.device-tv .np-toolbar { flex-wrap: wrap; row-gap: 8px; padding: 10px 12px; }
+.device-tv .np-toolbar .btn { white-space: nowrap; }
+.device-tv .np-toolbar .inp { flex: 1 1 240px; }
 .device-tv .term-output { font-size: 17px; }
 .device-tv .term-input-wrapper input { font-size: 18px; }
 .device-tv .term-prompt { font-size: 17px; }
@@ -457,6 +523,19 @@ input-remote :focus-visible, input-touch :focus-visible, :focus-visible {
 .device-tv .app-row-icon { width: 56px; height: 56px; font-size: 28px; }
 .device-tv .store-card { padding: 16px; gap: 18px; font-size: 15px; }
 .device-tv .store-icon { width: 64px; height: 64px; font-size: 36px; }
+
+body.device-tv .start-menu { position: fixed; left: 40px !important; bottom: 130px !important; width: min(920px, 82vw); max-height: 76vh; font-size: 16px; }
+.device-tv .start-head { padding: 18px 22px 10px; }
+.device-tv .start-user { font-size: 20px; }
+.device-tv .start-search { font-size: 18px; padding: 13px 16px; margin: 0 22px 10px; width: calc(100% - 44px); }
+.device-tv .start-body { padding: 6px 22px 16px; gap: 12px; }
+.device-tv .start-section-title { font-size: 13px; }
+.device-tv .start-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.device-tv .start-tile { min-height: 64px; padding: 12px 14px; font-size: 16px; gap: 12px; }
+.device-tv .start-tile-icon { font-size: 28px; }
+.device-tv .start-tile-text small { font-size: 12px; }
+.device-tv .start-footer { padding: 14px 22px; gap: 12px; }
+.device-tv .start-footer .btn { min-height: 48px; font-size: 14px; padding: 10px 16px; }
 
 .device-tv .btn { padding: 14px 20px; font-size: 16px; min-height: 52px; }
 .device-tv .btn.small { padding: 10px 16px; font-size: 14px; min-height: 44px; }

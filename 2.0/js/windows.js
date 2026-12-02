@@ -48,6 +48,34 @@ const WM = {
     this.hl = OS.$('#snap-highlight');
     OS.$$('.window').forEach(w => this.setupWindow(w));
 
+    // Телефон: свайп от левого края вправо = «назад» — закрывает активное окно
+    // (проверяем устройство внутри обработчика: класс device-* может появиться позже init)
+    {
+      let startX = 0, startY = 0, tracking = false;
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        tracking = OS.device === 'phone' && t.clientX <= 26 && !!this.activeId();
+        startX = t.clientX; startY = t.clientY;
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (!tracking) return;
+        const t = e.touches[0];
+        if (!t) return;
+        if (t.clientX - startX > 80 && Math.abs(t.clientY - startY) < 70) {
+          tracking = false;
+          const id = this.activeId();
+          if (id) {
+            // Жест «назад» — намеренное действие, диалог подтверждения тут только мешает
+            this.close(id, true);
+            if (navigator.vibrate) navigator.vibrate(10);
+          }
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', () => { tracking = false; }, { passive: true });
+      document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    }
+
     // Кнопки управления окнами (делегирование, data-win-act / data-win)
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-win-act]');
@@ -75,12 +103,47 @@ const WM = {
     this.applyDockSettings();
     this.initDockDrag();
     this.renderDock();
+
+    // Телефон: после поворота экрана окна снова вписываем в видимую область
+    const refit = OS.debounce(() => {
+      if (OS.device !== 'phone') return;
+      this.windows.forEach(r => { if (r.state === 'open') this.fitWindow(r.el); });
+    }, 150);
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
   },
 
   // ------------------------------------------------------------------
   //  Регистрация и фокус
   // ------------------------------------------------------------------
+  /**
+   * ТВ: окна по умолчанию крупнее (шрифты 12–14 px нечитаемы с дивана).
+   * Если пользователь уже менял размер окна — уважаем сохранённое значение.
+   */
+  applyDeviceScale(w) {
+    if (OS.device !== 'tv' || !w) return;
+    if ((VFS.config.winSizes || {})[w.id]) return;
+    const width = w.offsetWidth, height = w.offsetHeight;
+    if (!width || !height) return;
+    const k = 1.35;
+    w.style.width = Math.round(Math.min(width * k, window.innerWidth - 120)) + 'px';
+    w.style.height = Math.round(Math.min(height * k, window.innerHeight - 220)) + 'px';
+  },
+
   setupWindow(w) {
+    // Заголовки встроенных окон — обычный текст во flex-контейнере, из-за чего
+    // text-overflow: ellipsis не работал и на телефоне заголовок обрезался без «…».
+    // Оборачиваем текст в .win-title-text (значок .win-badge при этом сохраняется).
+    const head = w.querySelector('.win-header > span');
+    if (head && !head.querySelector('.win-title-text')) {
+      const textNodes = [...head.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+      if (textNodes.length) {
+        const span = document.createElement('span');
+        span.className = 'win-title-text';
+        textNodes.forEach(n => span.appendChild(n));
+        head.insertBefore(span, head.firstChild);
+      }
+    }
     this.initDrag(w);
     this.initResize(w);
   },
@@ -108,6 +171,53 @@ const WM = {
     rec.lastFocus = Date.now();
     this.windows.forEach(r => r.el.classList.toggle('active', r.id === id));
     this.renderDock();
+    this.pushFocusContext(rec);
+  },
+
+  /**
+   * ТВ/пульт: окно становится контекстом навигации — стрелки ходят по его кнопкам,
+   * полям и строкам, Enter активирует, Esc возвращает к предыдущему уровню.
+   * (Сам контекст создаётся один раз на окно, повторный фокус лишь перерисовывает его.)
+   */
+  pushFocusContext(rec) {
+    if (!HOTKEYS || typeof HOTKEYS.focusEnabled !== 'function' || !HOTKEYS.focusEnabled()) return;
+    if (!rec || rec.state !== 'open') return;
+    const name = 'window:' + rec.id;
+    const cur = HOTKEYS.focusCurrent();
+    if (cur && cur.name === name) { HOTKEYS.focusRender(); return; }
+    while (HOTKEYS.focusCurrent() && String(HOTKEYS.focusCurrent().name).startsWith('window:')) HOTKEYS.focusPop();
+    HOTKEYS.focusPush({
+      name,
+      container: rec.el,
+      sel: 'button, input, select, textarea, .fm-tab, .fm-item, .app-row, .settings-row, .tm-row, .store-card .btn',
+      onActivate: (el) => {
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') { try { el.focus(); } catch (_) {} return; }
+        el.click();
+      },
+    });
+    // Начинаем с содержимого окна, а не с кнопок в заголовке: Enter на «свернуть» — плохой первый шаг
+    const ctx = HOTKEYS.focusCurrent();
+    const content = rec.el.querySelector('.win-content');
+    if (ctx && content) {
+      const items = HOTKEYS.focusItems(ctx);
+      const i = items.findIndex(el => content.contains(el));
+      if (i > 0) { ctx.index = i; HOTKEYS.focusRender(); }
+    }
+  },
+
+  /** Телефон: вписать окно в экран (ширина/высота и позиция) */
+  fitWindow(w) {
+    if (!w || OS.device !== 'phone' || w.classList.contains('fullscreen')) return;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const pad = 8, bottomBar = 76;
+    const maxW = vw - pad * 2, maxH = vh - bottomBar;
+    const r = w.getBoundingClientRect();
+    const width = Math.min(Math.round(r.width) || maxW, maxW);
+    const height = Math.min(Math.round(r.height) || maxH, maxH);
+    w.style.width = width + 'px';
+    w.style.height = height + 'px';
+    w.style.left = OS.clamp(Math.round(r.left), pad, Math.max(pad, vw - width - pad)) + 'px';
+    w.style.top = OS.clamp(Math.round(r.top), pad, Math.max(pad, vh - height - pad)) + 'px';
   },
 
   /** Активное (последнее в фокусе) окно */
@@ -162,6 +272,8 @@ const WM = {
     this.applySavedSize(w);
     this.setAnimClass(w, (VFS.config.theme || {}).openAnim);
     w.style.display = 'flex';
+    this.applyDeviceScale(w);
+    this.fitWindow(w);
     if (id === 'win-notepad') title = OS.byId('np-title').textContent || 'Блокнот';
 
     // Сначала регистрируем (чтобы менеджер задач и док видели окно), затем хуки содержимого
@@ -201,6 +313,7 @@ const WM = {
     this.applySavedSize(w);
     this.setAnimClass(w, (VFS.config.theme || {}).openAnim);
     w.style.display = 'flex';
+    this.fitWindow(w);
     this.register(id, { icon, title, kind, appId });
     START.close();
     return w;
@@ -260,6 +373,7 @@ const WM = {
     if (id === 'win-taskman') TASKMAN.stop();
     if (rec.kind === 'builtin') rec.el.style.display = 'none'; else rec.el.remove();
     this.windows.delete(id);
+    if (HOTKEYS && typeof HOTKEYS.focusCurrent === 'function' && String((HOTKEYS.focusCurrent() || {}).name) === 'window:' + id) HOTKEYS.focusPop();
     this.dockOrder = this.dockOrder.filter(x => x !== id);
     this.renderDock();
   },
@@ -279,6 +393,7 @@ const WM = {
     if (!rec) return;
     rec.el.style.display = 'flex';
     rec.state = 'open';
+    this.fitWindow(rec.el);
     this.focus(id);
   },
 
@@ -515,6 +630,10 @@ const WM = {
     const ids = this.dockOrder.filter(id => this.windows.has(id))
       .concat(Array.from(this.windows.keys()).filter(id => !this.dockOrder.includes(id)));
     this.dockOrder = ids;
+    // Пустой док не показываем — он занимал место поверх рабочего стола
+    const dock = OS.byId('windows-widget');
+    const cfg = (VFS.config.widgets || {})['windows-widget'];
+    if (dock) dock.style.display = (ids.length && !(cfg && cfg.visible === false)) ? 'flex' : 'none';
     cont.innerHTML = '';
     ids.forEach((id, i) => {
       const rec = this.windows.get(id);

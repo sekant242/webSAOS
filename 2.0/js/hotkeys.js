@@ -22,6 +22,15 @@ const HOTKEYS = {
 
   focusEnabled() { return OS && OS.device === 'tv'; },
 
+  /** Текстовое поле: стрелки/Enter должны работать нативно (курсор, отправка команды) */
+  isTextTarget(el) {
+    return !!(el && el.closest && el.closest(
+      'input[type="text"], input[type="search"], input[type="password"], input[type="number"],' +
+      'input[type="email"], input[type="url"], input[type="tel"], input:not([type]),' +
+      'textarea, [contenteditable="true"]'
+    ));
+  },
+
   /** Внедрить контекст навигации (верхний получает стрелки) */
   focusPush(ctx) {
     if (!this.focusEnabled()) return;
@@ -62,8 +71,16 @@ const HOTKEYS = {
     const el = items[index];
     if (el) {
       el.dataset.focus = '1';
-      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      el.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
+      // Страница ОС не должна прокручиваться: двигаем только внутренние контейнеры
+      if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
       try { el.focus({ preventScroll: true }); } catch (_) {}
+      // Если элемент не принимает DOM-фокус (например, div-плитка) — снимаем фокус с «чужого»
+      // элемента, иначе на экране два кольца: наше и браузерное :focus у кнопки заголовка
+      const ae = document.activeElement;
+      if (ae && ae !== el && !el.contains(ae) && !(ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) {
+        try { ae.blur(); } catch (_) {}
+      }
     }
   },
 
@@ -100,8 +117,7 @@ const HOTKEYS = {
     // ---------- ТВ: навигация фокусом (стрелки без Alt) ----------
     if (this.focusEnabled() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
         (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
-      if (isInput && e.target.closest('.modal-input, .term-input-wrapper input, #start-search')) return;
+      if (this.isTextTarget(e.target)) return;
       e.preventDefault();
       const dir = (e.key === 'ArrowUp' || e.key === 'ArrowLeft') ? -1 : 1;
       this.focusMove(dir);
@@ -110,8 +126,7 @@ const HOTKEYS = {
 
     // ---------- ТВ: Enter активирует focused ----------
     if (this.focusEnabled() && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key === 'Enter') {
-      const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable;
-      if (isInput && (e.target.closest('.modal-input') || e.target.closest('#start-search'))) return;
+      if (this.isTextTarget(e.target)) return;
       e.preventDefault();
       this.focusActivate();
       return;
@@ -126,8 +141,9 @@ const HOTKEYS = {
       return;
     }
 
-    // ---------- Esc ----------
-    if (e.key === 'Escape') {
+    // ---------- Esc (и «Назад» на пульте ТВ) ----------
+    const isBackKey = e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack' || e.keyCode === 461;
+    if (isBackKey) {
       if (MODAL.isOpen) { e.preventDefault(); MODAL.cancelTop(); return; }
       if (this._altTab) { this.cancelAltTab(); return; }
       if (!VFS.currentUser) return;
@@ -135,6 +151,11 @@ const HOTKEYS = {
       if (CC.isVisible()) { CC.hide(); return; }
       if (OS.$('#notif-center').style.display === 'flex') { NOTIFY.hideCenter(); return; }
       UI.hideMenus();
+      // ТВ: сначала выходим из окна к рабочему столу, потом уже всё остальное
+      if (this.focusEnabled() && this._focusStack.length > 1 && String(this.focusCurrent().name).startsWith('window:')) {
+        this.focusPop();
+        return;
+      }
       return;
     }
 

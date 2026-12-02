@@ -7,8 +7,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#2b8cff" />
-<link rel="stylesheet" href="css/style.css?v=2.0.2">
-<link rel="stylesheet" href="css/themes.css?v=2.0.2">
+<link rel="stylesheet" href="css/style.css?v=2.0.5">
+<link rel="stylesheet" href="css/themes.css?v=2.0.5">
 </head>
 <body data-ctrl-pos="right" data-taskbar-pos="horizontal">
 
@@ -207,7 +207,30 @@
 <input type="file" id="app-upload" accept=".js,.html,.htm,text/html,text/javascript" style="display:none">
 <input type="file" id="backup-upload" accept=".json,application/json" style="display:none">
 
-<!-- ===================== Панель задач: кнопка Пуск + меню Пуск ===================== -->
+<!-- ===================== Меню «Пуск» ===================== -->
+<div id="start-menu" class="start-menu" role="dialog" aria-label="Меню «Пуск»">
+    <div class="start-head">
+      <div id="start-user" class="start-user"></div>
+      <button class="ctrl-btn" onclick="START.close()" title="Закрыть (Esc)">✕</button>
+    </div>
+    <input type="search" id="start-search" class="start-search" placeholder="Поиск приложений и файлов…"
+           autocomplete="off" spellcheck="false" oninput="START.filter(this.value)"
+           onkeydown="if(event.key==='Enter'){event.preventDefault();START.launchFirst();}">
+    <div class="start-body">
+      <div class="start-section-title">Система</div>
+      <div id="start-sys" class="start-grid"></div>
+      <div class="start-section-title" id="start-apps-title">Мои приложения</div>
+      <div id="start-apps" class="start-grid"></div>
+    </div>
+    <div class="start-footer">
+      <button class="btn small" onclick="START.showHotkeys(event)">⌨ Клавиши</button>
+      <button class="btn small" onclick="OS.logout()">🚪 Выйти</button>
+      <button class="btn small" onclick="CC.show()">🎛 Кастомизация</button>
+      <button class="btn small" onclick="OS.reboot()">↻ Перезагрузка</button>
+    </div>
+  </div>
+
+<!-- ===================== Панель задач: кнопка Пуск ===================== -->
 <div class="taskbar-container" id="taskbar-container">
   <div class="burger" id="burger-btn" onclick="START.toggle(event)" title="Пуск (Alt+S)"><span id="burger-icon">📱</span><span class="burger-badge" id="start-badge" style="display:none">0</span></div>
 </div>
@@ -441,21 +464,21 @@
 </div>
 
 <!-- ===================== Скрипты (порядок важен) ===================== -->
-<script src="js/vfs.js?v=2.0.2"></script>
-<script src="js/themes.js?v=2.0.2"></script>
-<script src="js/game_service.js?v=2.0.2"></script>
-<script src="js/core.js?v=2.0.2"></script>
-<script src="js/modal.js?v=2.0.2"></script>
-<script src="js/notify.js?v=2.0.2"></script>
-<script src="js/api.js?v=2.0.2"></script>
-<script src="js/windows.js?v=2.0.2"></script>
-<script src="js/desktop.js?v=2.0.2"></script>
-<script src="js/apps.js?v=2.0.2"></script>
-<script src="js/store.js?v=2.0.2"></script>
-<script src="js/filemanager.js?v=2.0.2"></script>
-<script src="js/terminal.js?v=2.0.2"></script>
-<script src="js/startmenu.js?v=2.0.2"></script>
-<script src="js/taskmanager.js?v=2.0.2"></script>
-<script src="js/hotkeys.js?v=2.0.2"></script>
+<script src="js/vfs.js?v=2.0.5"></script>
+<script src="js/themes.js?v=2.0.5"></script>
+<script src="js/game_service.js?v=2.0.5"></script>
+<script src="js/core.js?v=2.0.5"></script>
+<script src="js/modal.js?v=2.0.5"></script>
+<script src="js/notify.js?v=2.0.5"></script>
+<script src="js/api.js?v=2.0.5"></script>
+<script src="js/windows.js?v=2.0.5"></script>
+<script src="js/desktop.js?v=2.0.5"></script>
+<script src="js/apps.js?v=2.0.5"></script>
+<script src="js/store.js?v=2.0.5"></script>
+<script src="js/filemanager.js?v=2.0.5"></script>
+<script src="js/terminal.js?v=2.0.5"></script>
+<script src="js/startmenu.js?v=2.0.5"></script>
+<script src="js/taskmanager.js?v=2.0.5"></script>
+<script src="js/hotkeys.js?v=2.0.5"></script>
 </body>
 </html>
