@@ -207,13 +207,21 @@ const WM = {
 
   /** Телефон: вписать окно в экран (ширина/высота и позиция) */
   fitWindow(w) {
-    if (!w || OS.device !== 'phone' || w.classList.contains('fullscreen')) return;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const pad = 8, bottomBar = 76;
-    const maxW = vw - pad * 2, maxH = vh - bottomBar;
+    if (!w || w.classList.contains('fullscreen')) return;
+    // visualViewport нужен на телефонах: innerHeight считается по «большому» вьюпорту,
+    // и окно уезжало под адресную строку вместе с кнопкой закрытия.
+    const vv = window.visualViewport;
+    const vw = Math.round(vv ? vv.width : window.innerWidth);
+    const vh = Math.round(vv ? vv.height : window.innerHeight);
+    const pad = 8;
+    const barBottom = OS.device === 'phone' ? 76 : (document.body.classList.contains('no-taskbar') ? 8 : 84);
+    const maxW = Math.max(240, vw - pad * 2);
+    const maxH = Math.max(200, vh - barBottom);
     const r = w.getBoundingClientRect();
     const width = Math.min(Math.round(r.width) || maxW, maxW);
     const height = Math.min(Math.round(r.height) || maxH, maxH);
+    w.style.maxWidth = maxW + 'px';
+    w.style.maxHeight = maxH + 'px';
     w.style.width = width + 'px';
     w.style.height = height + 'px';
     w.style.left = OS.clamp(Math.round(r.left), pad, Math.max(pad, vw - width - pad)) + 'px';

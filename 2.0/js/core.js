@@ -300,7 +300,14 @@ const OS = {
     if (!t.taskbarPos) t.taskbarPos = 'horizontal';
     if (!t.openAnim) t.openAnim = 'anim-fade';
     if (!t.moveAnim) t.moveAnim = 'move-none';
-    if (!c.dockSettings || typeof c.dockSettings !== 'object') c.dockSettings = { bg: '#161f29', op: '0.8', border: '#444444', confirm: true };
+    if (!c.dockSettings || typeof c.dockSettings !== 'object') c.dockSettings = { bg: '#161f29', op: '0.8', border: '#444444', confirm: false };
+    // До 2.0.5 подтверждение закрытия было включено по умолчанию. У профилей, созданных
+    // раньше, оно осталось в конфиге — снимаем один раз (включить можно в настройках дока).
+    c.ui = c.ui || {};
+    if (!c.ui.confirmDefaultOff) {
+      if (c.dockSettings.confirm === true) c.dockSettings.confirm = false;
+      c.ui.confirmDefaultOff = true;
+    }
     if (!c.dockPos) c.dockPos = { x: null, y: null };
     if (!c.iconPos) c.iconPos = {};
     if (!c.winSizes) c.winSizes = {};
@@ -344,6 +351,7 @@ const OS = {
     }
     document.body.setAttribute('data-ctrl-pos', t.winCtrlPos || 'right');
     document.body.setAttribute('data-taskbar-pos', t.taskbarPos || 'horizontal');
+    if (typeof CC !== 'undefined' && CC.applyPanelsUI) CC.applyPanelsUI();
   },
 
   // ------------------------------ виджеты ------------------------------
@@ -683,6 +691,7 @@ const CC = {
     OS.byId('cc-snap-windows').checked = t.snapWindows !== false;
     OS.byId('sel-win-ctrl-pos').value = t.winCtrlPos || 'right';
     OS.byId('sel-taskbar-pos').value = t.taskbarPos || 'horizontal';
+    this.applyPanelsUI();
     OS.byId('cc-theme-mode').checked = !!t.isLightMode;
     OS.byId('sel-anim-open').value = t.openAnim || 'anim-fade';
     OS.byId('sel-anim-move').value = t.moveAnim || 'move-none';
@@ -742,6 +751,35 @@ const CC = {
   },
 
   // ---------------- окна и виджеты ----------------
+  /** Панели интерфейса: панель задач, док окон, кнопки в меню «Пуск» */
+  applyPanelsUI() {
+    const ui = (VFS.config.ui = VFS.config.ui || {});
+    const body = document.body;
+    body.classList.toggle('no-taskbar', ui.taskbar === false);
+    body.classList.toggle('no-start-footer', ui.startFooter === false);
+    const boxes = {
+      'cc-show-taskbar': ui.taskbar !== false,
+      'cc-show-dock': ui.dock !== false,
+      'cc-show-start-footer': ui.startFooter !== false,
+    };
+    for (const id in boxes) { const el = OS.byId(id); if (el) el.checked = boxes[id]; }
+    const dockWidget = (VFS.config.widgets || {})['windows-widget'];
+    if (dockWidget) dockWidget.visible = ui.dock !== false;
+    if (typeof START !== 'undefined' && START.applyFooterVisibility) START.applyFooterVisibility();
+    if (typeof WM !== 'undefined' && WM.renderDock) WM.renderDock();
+  },
+
+  updatePanels() {
+    const ui = (VFS.config.ui = VFS.config.ui || {});
+    ui.taskbar = OS.byId('cc-show-taskbar').checked;
+    ui.dock = OS.byId('cc-show-dock').checked;
+    ui.startFooter = OS.byId('cc-show-start-footer').checked;
+    const w = (VFS.config.widgets || {})['windows-widget'];
+    if (w) w.visible = ui.dock;
+    saveProfile();
+    this.applyPanelsUI();
+  },
+
   updateSnapping() { VFS.config.theme.snapWindows = OS.byId('cc-snap-windows').checked; saveProfile(); },
   setWinCtrlPos(val) { VFS.config.theme.winCtrlPos = val; document.body.setAttribute('data-ctrl-pos', val); saveProfile(); },
   setTaskbarPos(val) {
@@ -818,6 +856,13 @@ const CC = {
       visible: OS.byId('widget-visible').checked,
       top: OS.byId('widget-top').checked,
     };
+    // Док окон настраивается и здесь, и тумблером в «Панелях» — держим их синхронными
+    if (wId === 'windows-widget') {
+      VFS.config.ui = VFS.config.ui || {};
+      VFS.config.ui.dock = VFS.config.widgets[wId].visible;
+      const cb = OS.byId('cc-show-dock');
+      if (cb) cb.checked = VFS.config.ui.dock;
+    }
     saveProfile();
     OS.applyWidgetSettingsToDOM();
   },
