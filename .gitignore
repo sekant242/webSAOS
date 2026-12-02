@@ -1,3 +1,5 @@
 node_modules/
 beta/shots/
 .beta/shots/
+.beta/*.json
+.beta/*.png
