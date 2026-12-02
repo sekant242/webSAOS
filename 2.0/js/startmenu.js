@@ -51,6 +51,8 @@ const START = {
     const menu = OS.$('#start-menu');
     if (!menu) return;
     menu.classList.add('active');
+    const scrim = OS.$('#start-scrim');
+    if (scrim) scrim.classList.add('active');
     const search = OS.$('#start-search');
     if (search) search.value = '';
     try {
@@ -91,6 +93,8 @@ const START = {
     const m = OS.$('#start-menu');
     if (!m) return;
     m.classList.remove('active');
+    const scrim = OS.$('#start-scrim');
+    if (scrim) scrim.classList.remove('active');
     if (HOTKEYS.focusEnabled() && HOTKEYS.focusCurrent()?.name === 'start') HOTKEYS.focusPop();
   },
 
@@ -98,7 +102,19 @@ const START = {
     const el = OS.$('#start-user');
     if (!el) return;
     const u = VFS.users[VFS.currentUser] || {};
-    el.textContent = VFS.currentUser ? `${u.icon || '👤'} ${VFS.currentUser}` : '';
+    el.textContent = VFS.currentUser || 'Пользователь';
+    const av = OS.$('#start-avatar');
+    if (av) av.textContent = (VFS.currentUser || '?').trim().charAt(0).toUpperCase();
+    const sub = OS.$('.start-user-sub');
+    if (sub) sub.textContent = u.admin || VFS.currentUser === 'Admin' ? 'Администратор · локальный профиль' : 'Локальный профиль';
+    this.applyFooterVisibility();
+  },
+
+  /** Нижний блок кнопок можно отключить в Центре управления */
+  applyFooterVisibility() {
+    const f = OS.$('#start-footer');
+    const show = (VFS.config.ui || {}).startFooter !== false;
+    if (f) f.classList.toggle('hidden', !show);
   },
 
   // ------------------------------------------------------------------

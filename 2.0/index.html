@@ -7,8 +7,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="theme-color" content="#2b8cff" />
-<link rel="stylesheet" href="css/style.css?v=2.0.5">
-<link rel="stylesheet" href="css/themes.css?v=2.0.5">
+<link rel="stylesheet" href="css/style.css?v=2.0.6">
+<link rel="stylesheet" href="css/themes.css?v=2.0.6">
 </head>
 <body data-ctrl-pos="right" data-taskbar-pos="horizontal">
 
@@ -128,6 +128,14 @@
   </div>
 
   <div class="cc-section">
+    <div class="cc-section-title">🧩 Панели интерфейса</div>
+    <div class="cc-slider-group"><label>Панель задач (полоса внизу) <input type="checkbox" id="cc-show-taskbar" onchange="CC.updatePanels()"></label></div>
+    <div class="cc-slider-group"><label>Док открытых окон <input type="checkbox" id="cc-show-dock" onchange="CC.updatePanels()"></label></div>
+    <div class="cc-slider-group"><label>Кнопки внизу меню «Пуск» <input type="checkbox" id="cc-show-start-footer" onchange="CC.updatePanels()"></label></div>
+    <div class="cc-hint">Кнопка «Пуск» остаётся на экране, даже если панель задач скрыта.</div>
+  </div>
+
+  <div class="cc-section">
     <div class="cc-section-title">🔲 Закругление углов</div>
     <div class="cc-slider-group">
       <label>Элемент интерфейса:</label>
@@ -208,27 +216,40 @@
 <input type="file" id="backup-upload" accept=".json,application/json" style="display:none">
 
 <!-- ===================== Меню «Пуск» ===================== -->
+<div id="start-scrim" class="start-scrim" onclick="START.close()"></div>
 <div id="start-menu" class="start-menu" role="dialog" aria-label="Меню «Пуск»">
-    <div class="start-head">
-      <div id="start-user" class="start-user"></div>
-      <button class="ctrl-btn" onclick="START.close()" title="Закрыть (Esc)">✕</button>
+  <div class="start-head">
+    <div class="start-avatar" id="start-avatar">A</div>
+    <div class="start-user-box">
+      <div id="start-user" class="start-user">Пользователь</div>
+      <div class="start-user-sub">Локальный профиль</div>
     </div>
-    <input type="search" id="start-search" class="start-search" placeholder="Поиск приложений и файлов…"
+    <button class="start-close" onclick="START.close()" title="Закрыть (Esc)" aria-label="Закрыть">✕</button>
+  </div>
+
+  <div class="start-search-row">
+    <span class="start-search-icon">⌕</span>
+    <input type="search" id="start-search" class="start-search" placeholder="Поиск приложений и файлов"
            autocomplete="off" spellcheck="false" oninput="START.filter(this.value)"
            onkeydown="if(event.key==='Enter'){event.preventDefault();START.launchFirst();}">
-    <div class="start-body">
-      <div class="start-section-title">Система</div>
-      <div id="start-sys" class="start-grid"></div>
-      <div class="start-section-title" id="start-apps-title">Мои приложения</div>
-      <div id="start-apps" class="start-grid"></div>
-    </div>
-    <div class="start-footer">
-      <button class="btn small" onclick="START.showHotkeys(event)">⌨ Клавиши</button>
-      <button class="btn small" onclick="OS.logout()">🚪 Выйти</button>
-      <button class="btn small" onclick="CC.show()">🎛 Кастомизация</button>
-      <button class="btn small" onclick="OS.reboot()">↻ Перезагрузка</button>
-    </div>
   </div>
+
+  <div class="start-body">
+    <div class="start-section-title">Приложения</div>
+    <div id="start-sys" class="start-grid"></div>
+    <div class="start-section-title" id="start-apps-title">Мои приложения</div>
+    <div id="start-apps" class="start-grid"></div>
+  </div>
+
+  <div class="start-footer" id="start-footer">
+    <button class="start-action" onclick="START.showHotkeys(event)" title="Горячие клавиши">⌨<span>Клавиши</span></button>
+    <button class="start-action" onclick="CC.show()" title="Кастомизация">🎛<span>Тема</span></button>
+    <button class="start-action" onclick="NOTIFY.showCenter()" title="Уведомления">🔔<span>События</span></button>
+    <span class="start-footer-sep"></span>
+    <button class="start-action" onclick="OS.logout()" title="Выйти из профиля">🚪<span>Выйти</span></button>
+    <button class="start-action danger" onclick="OS.reboot()" title="Перезагрузка">↻<span>Сброс</span></button>
+  </div>
+</div>
 
 <!-- ===================== Панель задач: кнопка Пуск ===================== -->
 <div class="taskbar-container" id="taskbar-container">
@@ -464,21 +485,21 @@
 </div>
 
 <!-- ===================== Скрипты (порядок важен) ===================== -->
-<script src="js/vfs.js?v=2.0.5"></script>
-<script src="js/themes.js?v=2.0.5"></script>
-<script src="js/game_service.js?v=2.0.5"></script>
-<script src="js/core.js?v=2.0.5"></script>
-<script src="js/modal.js?v=2.0.5"></script>
-<script src="js/notify.js?v=2.0.5"></script>
-<script src="js/api.js?v=2.0.5"></script>
-<script src="js/windows.js?v=2.0.5"></script>
-<script src="js/desktop.js?v=2.0.5"></script>
-<script src="js/apps.js?v=2.0.5"></script>
-<script src="js/store.js?v=2.0.5"></script>
-<script src="js/filemanager.js?v=2.0.5"></script>
-<script src="js/terminal.js?v=2.0.5"></script>
-<script src="js/startmenu.js?v=2.0.5"></script>
-<script src="js/taskmanager.js?v=2.0.5"></script>
-<script src="js/hotkeys.js?v=2.0.5"></script>
+<script src="js/vfs.js?v=2.0.6"></script>
+<script src="js/themes.js?v=2.0.6"></script>
+<script src="js/game_service.js?v=2.0.6"></script>
+<script src="js/core.js?v=2.0.6"></script>
+<script src="js/modal.js?v=2.0.6"></script>
+<script src="js/notify.js?v=2.0.6"></script>
+<script src="js/api.js?v=2.0.6"></script>
+<script src="js/windows.js?v=2.0.6"></script>
+<script src="js/desktop.js?v=2.0.6"></script>
+<script src="js/apps.js?v=2.0.6"></script>
+<script src="js/store.js?v=2.0.6"></script>
+<script src="js/filemanager.js?v=2.0.6"></script>
+<script src="js/terminal.js?v=2.0.6"></script>
+<script src="js/startmenu.js?v=2.0.6"></script>
+<script src="js/taskmanager.js?v=2.0.6"></script>
+<script src="js/hotkeys.js?v=2.0.6"></script>
 </body>
 </html>
