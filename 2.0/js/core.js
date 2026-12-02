@@ -194,6 +194,10 @@ const OS = {
       if (grid) grid.innerHTML = `<div class="error-box">Не удалось открыть локальную базу данных (IndexedDB).<br>${this.esc(e.message)}</div>`;
       return;
     }
+    // Тип устройства определяем до инициализации модулей: от него зависит,
+    // включать ли ТВ-навигацию (иначе контекст фокуса не создаётся).
+    this.detectDevice();
+
     UI.init();
     WM.init();
     HOTKEYS.init();
@@ -209,7 +213,6 @@ const OS = {
     TASKMAN.init();
     CC.init();
 
-    this.detectDevice();
     this.renderUsersGrid();
     this.tickClock();
     setInterval(() => this.tickClock(), 1000);
@@ -299,7 +302,6 @@ const OS = {
     if (!t.moveAnim) t.moveAnim = 'move-none';
     if (!c.dockSettings || typeof c.dockSettings !== 'object') c.dockSettings = { bg: '#161f29', op: '0.8', border: '#444444', confirm: true };
     if (!c.dockPos) c.dockPos = { x: null, y: null };
-    if (!c.widgetPos) c.widgetPos = { x: 100, y: 100 };
     if (!c.iconPos) c.iconPos = {};
     if (!c.winSizes) c.winSizes = {};
     if (!c.widgets) {
@@ -358,7 +360,11 @@ const OS = {
   /** Позиция виджета часов + первичная отрисовка */
   applyWidgetState() {
     const w = this.byId('clock-widget');
-    const pos = VFS.config.widgetPos || { x: 100, y: 100 };
+    // Позиция по умолчанию — чтобы часы не накрывали иконки: на ТВ/телефоне справа сверху
+    const def = OS.device === 'tv' ? { x: Math.max(20, window.innerWidth - 200), y: 40 }
+      : OS.device === 'phone' ? { x: Math.max(16, window.innerWidth - 170), y: Math.max(120, window.innerHeight - 250) }
+      : { x: 100, y: 100 };
+    const pos = VFS.config.widgetPos || def;
     w.style.left = pos.x + 'px';
     w.style.top = pos.y + 'px';
     this.initWidgetDrag(w);
@@ -607,7 +613,8 @@ const CC = {
   show() {
     this.el.classList.remove('cc-closing');
     this.el.style.display = 'flex';
-    this.el.style.zIndex = OS.nextZ();
+    // Панели всегда выше панели задач (99990), но ниже меню «Пуск» (100000)
+    this.el.style.zIndex = '99999';
     this.syncUI();
     START.close();
     NOTIFY.hideCenter();
@@ -635,7 +642,7 @@ const CC = {
       if (e.target.closest('button, input, select')) return;
       e.preventDefault();
       const cc = this.el;
-      cc.style.zIndex = OS.nextZ();
+      cc.style.zIndex = '99999';
       cc.setPointerCapture(e.pointerId);
       const sX = e.clientX, sY = e.clientY;
       const startLeft = cc.offsetLeft, startTop = cc.offsetTop;
@@ -694,27 +701,38 @@ const CC = {
 
   // ---------------- темы ----------------
   /** Применить пресет темы */
+  /** Применить пресет темы. Пустая строка / null — «Индивидуальная настройка» (сброс пресета). */
   applyThemePreset(id) {
-    const theme = Themes[id];
-    if (!theme) return;
+    const theme = id ? Themes[id] : null;
+    if (id && !theme) return;
     const t = VFS.config.theme;
-    t.preset = id;
+    t.preset = id || '';
     // Сбрасываем управляемые пресетами переменные к значениям по умолчанию
     for (const k of OS.themeVarKeys) t[k] = OS.defaultVars[k];
-    if (theme.cssClass) t.cssClass = theme.cssClass;
-    if (theme.startIcon) t.startIcon = theme.startIcon;
-    if (theme.bg) t.bgColor = theme.bg;
-    for (const k in theme.vars) t[k] = theme.vars[k];
-    if (theme.settings) {
-      if (theme.settings.isLightMode !== undefined) t.isLightMode = theme.settings.isLightMode;
-      if (theme.settings.winCtrlPos) t.winCtrlPos = theme.settings.winCtrlPos;
-      if (theme.settings.taskbarPos) t.taskbarPos = theme.settings.taskbarPos;
+    // Возврат к индивидуальной настройке: снимаем класс пресета и его атрибуты
+    t.cssClass = '';
+    t.startIcon = '';
+    t.bgColor = '#0f1720';
+    t.isLightMode = false;
+    // Положение кнопок окна и панели задач тоже задают пресеты — возвращаем значения по умолчанию
+    t.winCtrlPos = 'right';
+    t.taskbarPos = 'horizontal';
+    if (theme) {
+      if (theme.cssClass) t.cssClass = theme.cssClass;
+      if (theme.startIcon) t.startIcon = theme.startIcon;
+      if (theme.bg) t.bgColor = theme.bg;
+      for (const k in theme.vars) t[k] = theme.vars[k];
+      if (theme.settings) {
+        if (theme.settings.isLightMode !== undefined) t.isLightMode = theme.settings.isLightMode;
+        if (theme.settings.winCtrlPos) t.winCtrlPos = theme.settings.winCtrlPos;
+        if (theme.settings.taskbarPos) t.taskbarPos = theme.settings.taskbarPos;
+      }
     }
     OS.applySettings();
     saveProfile();
     this.syncUI();
     OSAPI.emitTheme();
-    notify(`Тема «${theme.name}» применена`, 'success');
+    notify(theme ? `Тема «${theme.name}» применена` : 'Индивидуальная настройка темы', 'success');
   },
 
   // ---------------- окна и виджеты ----------------

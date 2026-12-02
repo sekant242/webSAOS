@@ -49,7 +49,7 @@ const NOTIFY = {
 
   showCenter() {
     this._center.style.display = 'flex';
-    this._center.style.zIndex = OS.nextZ();
+    this._center.style.zIndex = '99999';
     this.renderCenter();
     CC.hide();
     START.close();
