@@ -63,16 +63,27 @@ const START = {
     }
     // Автофокус в поиск — только для мыши/клавиатуры: на телефоне или при тапе пальцем
     // он поднимал экранную клавиатуру (UI.autoFocus дополнительно сверяется с типом указателя)
-    setTimeout(() => { try { UI.autoFocus(search, byTouch); } catch (_) { /* фокус не критичен */ } }, 30);
+    setTimeout(() => {
+      // На ТВ автофокус в поиск перехватывал стрелки (курсор в пустом поле) — меню не листалось
+      if (HOTKEYS && HOTKEYS.focusEnabled && HOTKEYS.focusEnabled()) { try { search.blur(); } catch (_) {} return; }
+      try { UI.autoFocus(search, byTouch); } catch (_) { /* фокус не критичен */ }
+    }, 30);
 
-    // ТВ-контекст навигации по плиткам Пуска
+    // ТВ-контекст навигации: плитки, а поле поиска — «слева» от первой плитки
     if (HOTKEYS.focusEnabled()) {
-      HOTKEYS.focusPush({
+      const ctx = {
         name: 'start',
         container: menu,
-        sel: '.start-tile',
-        onActivate: (el) => el.click(),
-      });
+        sel: '.start-tile, #start-search',
+        onActivate: (el) => {
+          if (el.tagName === 'INPUT') { try { el.focus(); } catch (_) {} return; }
+          el.click();
+        },
+      };
+      const items = HOTKEYS.focusItems(ctx);
+      const first = items.findIndex(el => el.classList.contains('start-tile'));
+      ctx.index = first > 0 ? first : 0;
+      HOTKEYS.focusPush(ctx);
     }
   },
 
@@ -163,6 +174,9 @@ const START = {
 
   /** Enter в поиске — запустить первый найденный результат */
   launchFirst() {
+    // Enter в пустом поиске не должен «угадывать» приложение (на ТВ это случайно открывало Файлы)
+    const q = ((OS.$('#start-search') || {}).value || '').trim();
+    if (!q) return;
     const first = OS.$('#start-sys .start-tile') || OS.$('#start-apps .start-tile');
     if (first) first.click();
   },

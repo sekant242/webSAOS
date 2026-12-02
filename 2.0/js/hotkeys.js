@@ -75,6 +75,12 @@ const HOTKEYS = {
       // Страница ОС не должна прокручиваться: двигаем только внутренние контейнеры
       if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
       try { el.focus({ preventScroll: true }); } catch (_) {}
+      // Если элемент не принимает DOM-фокус (например, div-плитка) — снимаем фокус с «чужого»
+      // элемента, иначе на экране два кольца: наше и браузерное :focus у кнопки заголовка
+      const ae = document.activeElement;
+      if (ae && ae !== el && !el.contains(ae) && !(ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) {
+        try { ae.blur(); } catch (_) {}
+      }
     }
   },
 
