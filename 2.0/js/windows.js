@@ -48,6 +48,34 @@ const WM = {
     this.hl = OS.$('#snap-highlight');
     OS.$$('.window').forEach(w => this.setupWindow(w));
 
+    // Телефон: свайп от левого края вправо = «назад» — закрывает активное окно
+    // (проверяем устройство внутри обработчика: класс device-* может появиться позже init)
+    {
+      let startX = 0, startY = 0, tracking = false;
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        tracking = OS.device === 'phone' && t.clientX <= 26 && !!this.activeId();
+        startX = t.clientX; startY = t.clientY;
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (!tracking) return;
+        const t = e.touches[0];
+        if (!t) return;
+        if (t.clientX - startX > 80 && Math.abs(t.clientY - startY) < 70) {
+          tracking = false;
+          const id = this.activeId();
+          if (id) {
+            // Жест «назад» — намеренное действие, диалог подтверждения тут только мешает
+            this.close(id, true);
+            if (navigator.vibrate) navigator.vibrate(10);
+          }
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', () => { tracking = false; }, { passive: true });
+      document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    }
+
     // Кнопки управления окнами (делегирование, data-win-act / data-win)
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-win-act]');
@@ -88,7 +116,34 @@ const WM = {
   // ------------------------------------------------------------------
   //  Регистрация и фокус
   // ------------------------------------------------------------------
+  /**
+   * ТВ: окна по умолчанию крупнее (шрифты 12–14 px нечитаемы с дивана).
+   * Если пользователь уже менял размер окна — уважаем сохранённое значение.
+   */
+  applyDeviceScale(w) {
+    if (OS.device !== 'tv' || !w) return;
+    if ((VFS.config.winSizes || {})[w.id]) return;
+    const width = w.offsetWidth, height = w.offsetHeight;
+    if (!width || !height) return;
+    const k = 1.35;
+    w.style.width = Math.round(Math.min(width * k, window.innerWidth - 120)) + 'px';
+    w.style.height = Math.round(Math.min(height * k, window.innerHeight - 220)) + 'px';
+  },
+
   setupWindow(w) {
+    // Заголовки встроенных окон — обычный текст во flex-контейнере, из-за чего
+    // text-overflow: ellipsis не работал и на телефоне заголовок обрезался без «…».
+    // Оборачиваем текст в .win-title-text (значок .win-badge при этом сохраняется).
+    const head = w.querySelector('.win-header > span');
+    if (head && !head.querySelector('.win-title-text')) {
+      const textNodes = [...head.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+      if (textNodes.length) {
+        const span = document.createElement('span');
+        span.className = 'win-title-text';
+        textNodes.forEach(n => span.appendChild(n));
+        head.insertBefore(span, head.firstChild);
+      }
+    }
     this.initDrag(w);
     this.initResize(w);
   },
@@ -217,6 +272,7 @@ const WM = {
     this.applySavedSize(w);
     this.setAnimClass(w, (VFS.config.theme || {}).openAnim);
     w.style.display = 'flex';
+    this.applyDeviceScale(w);
     this.fitWindow(w);
     if (id === 'win-notepad') title = OS.byId('np-title').textContent || 'Блокнот';
 

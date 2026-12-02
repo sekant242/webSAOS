@@ -531,8 +531,14 @@ const UI = {
     const x = e.clientX ?? (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
     const y = e.clientY ?? (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
     const r = m.getBoundingClientRect();
+    // Нижняя «безопасная зона»: не залезаем под панель задач (актуально для телефона)
+    const tb = OS.$('.taskbar-container');
+    const tbR = tb ? tb.getBoundingClientRect() : null;
+    const safeBottom = (tbR && tbR.height > 0 && tbR.top > window.innerHeight * 0.6)
+      ? Math.max(8, window.innerHeight - tbR.top + 4) : 8;
+    m.style.maxHeight = `calc(100vh - ${safeBottom + 16}px)`;
     m.style.left = OS.clamp(x, 8, Math.max(8, window.innerWidth - r.width - 8)) + 'px';
-    m.style.top = OS.clamp(y, 8, Math.max(8, window.innerHeight - r.height - 8)) + 'px';
+    m.style.top = OS.clamp(y, 8, Math.max(8, window.innerHeight - r.height - safeBottom)) + 'px';
     m.style.visibility = '';
   },
 

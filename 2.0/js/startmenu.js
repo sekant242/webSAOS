@@ -168,6 +168,14 @@ const START = {
       }
     }
     OS.$('#start-apps-title').textContent = q ? 'Приложения и файлы' : 'Мои приложения';
+    requestAnimationFrame(() => { try { this.updateScrollHint(); } catch (_) {} });
+  },
+
+  /** Подсветить прокрутку: если контент не влезает — плавное затухание снизу */
+  updateScrollHint() {
+    const body = OS.$('.start-body');
+    if (!body) return;
+    body.classList.toggle('scrollable', body.scrollHeight > body.clientHeight + 4);
   },
 
   filter(v) { this.render(v); },

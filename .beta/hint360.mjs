@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+import { BASE } from './lib.mjs';
+const b = await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'],headless:true});
+const ctx = await b.newContext({viewport:{width:360,height:640},deviceScaleFactor:2,hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', locale:'ru-RU'});
+const page = await ctx.newPage();
+await page.goto(BASE,{waitUntil:'load'}); await page.waitForTimeout(900);
+await page.locator('#users-grid .user-card').first().click(); await page.waitForTimeout(1100);
+await page.evaluate(()=>START.open()); await page.waitForTimeout(500);
+console.log(await page.evaluate(()=>{const b=document.querySelector('.start-body');return {scrollable:b.classList.contains('scrollable'), over:b.scrollHeight>b.clientHeight, cls:b.className};}));
+await page.screenshot({path:'beta/shots/phone-8-start-scroll.png'});
+await b.close();

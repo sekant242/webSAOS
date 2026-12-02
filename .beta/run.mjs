@@ -162,6 +162,30 @@ for (const dev of ['pc','phone','tv']) {
     await shot('phone-start');
     check('phone-tap-targets-44', r.tapTargets.smallCount===0, `${r.tapTargets.smallCount} из ${r.tapTargets.total} < 44px: ` + JSON.stringify(r.tapTargets.small.slice(0,6)));
     await page.evaluate(()=>START.close());
+    r.phoneStartHint = await page.evaluate(()=>{ START.open(); return null; });
+    await page.waitForTimeout(300);
+    r.phoneStartHint = await page.evaluate(()=>{ const b=document.querySelector('.start-body'); return {cls:b.classList.contains('scrollable'), over:b.scrollHeight>b.clientHeight}; });
+    check('phone-start-scroll-hint', r.phoneStartHint.cls === r.phoneStartHint.over, JSON.stringify(r.phoneStartHint));
+    await page.evaluate(()=>START.close());
+
+    // Карточка Каталога: кнопки во всю ширину и не меньше 44 px
+    await page.evaluate(()=>WM.openBuiltin('win-store')); await page.waitForTimeout(1100);
+    const card = await page.evaluate(()=>{ const w=document.getElementById('win-store'); const c=w.querySelector('.store-card'); const b=c.querySelector('button'); const l=w.querySelector('.store-list')||w.querySelector('.win-content'); const cr=c.getBoundingClientRect(); const br=b.getBoundingClientRect(); return {cardW:Math.round(cr.width), cardBottom:Math.round(cr.bottom), listBottom:Math.round(l.getBoundingClientRect().bottom), btnW:Math.round(br.width), btnH:Math.round(br.height), vw:innerWidth}; });
+    check('phone-store-card-fits', card.btnH>=44 && card.cardBottom<=card.listBottom+1 && card.btnW>card.cardW*0.8, JSON.stringify(card));
+    await page.evaluate(()=>WM.closeAll(true));
+
+    // Свайп от левого края = «назад» закрывает активное окно
+    await page.evaluate(()=>WM.openBuiltin('win-terminal')); await page.waitForTimeout(400);
+    const swipeBefore = await page.evaluate(()=>WM.list().length);
+    await page.evaluate(()=>{
+      const t=(x,y)=>new Touch({identifier:1,target:document.body,clientX:x,clientY:y});
+      document.body.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t(5,420)],targetTouches:[t(5,420)]}));
+      document.body.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[t(140,424)],targetTouches:[t(140,424)]}));
+      document.body.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[t(140,424)]}));
+    });
+    await page.waitForTimeout(400);
+    const swipeAfter = await page.evaluate(()=>WM.list().length);
+    check('phone-swipe-back', swipeBefore===1 && swipeAfter===0, JSON.stringify({swipeBefore, swipeAfter}));
   }
 
   // ---------- tv focus / remote control ----------

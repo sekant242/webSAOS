@@ -3,9 +3,9 @@
  * (В 1.13 воркер пытались регистрировать из blob: URL — браузеры это запрещают.)
  */
 'use strict';
-const CACHE = 'websaos-2.0-v6';
+const CACHE = 'websaos-2.0-v7';
 // Версия должна совпадать с ?v= в index.html: иначе офлайн-кэш не найдёт файлы
-const V = '2.0.4';
+const V = '2.0.5';
 const PRECACHE = [
   './', 'index.html', 'icon.svg', 'manifest.webmanifest',
   `css/style.css?v=${V}`, `css/themes.css?v=${V}`,
