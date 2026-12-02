@@ -1,0 +1,14 @@
+import {launch,openApp} from './lib.mjs';
+const b=await launch();
+const {ctx,page}=await openApp(b,'pc');
+const logs=[]; page.on('console',m=>logs.push(m.type()+': '+m.text())); page.on('pageerror',e=>logs.push('ERR '+e.message));
+await page.waitForTimeout(1500);
+const cached = await page.evaluate(async()=>{ const c=await caches.open('websaos-2.0-v4'); const k=await c.keys(); return k.map(r=>r.url.replace(location.origin,'')).slice(0,30); });
+console.log('cached', cached);
+await ctx.setOffline(true);
+await page.reload({waitUntil:'load', timeout:10000}).catch(e=>console.log('reload err', e.message.split('\n')[0]));
+await page.waitForTimeout(1500);
+console.log('after offline', await page.evaluate(()=>({cards:document.querySelectorAll('.user-card').length, users: typeof VFS!=='undefined'?Object.keys(VFS.users):'no VFS', title:document.title, body:document.body.innerText.slice(0,120)})));
+console.log('logs', logs.slice(0,8));
+await page.screenshot({path:'.beta/shots/offline.png'});
+await ctx.close(); await b.close();

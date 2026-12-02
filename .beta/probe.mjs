@@ -1,0 +1,14 @@
+import {launch,openApp,overflow} from './lib.mjs';
+const b=await launch();
+const {page,logs,ctx}=await openApp(b,'pc');
+console.log('logged in:', await page.evaluate(()=>VFS.currentUser));
+console.log('body:', await page.evaluate(()=>document.body.className));
+console.log('start-menu elements:', await page.locator('#start-menu').count());
+await page.click('#burger-btn');
+await page.waitForTimeout(400);
+console.log('after burger click, .active:', await page.locator('#start-menu.active').count());
+await page.screenshot({path:'.beta/probe-start.png'});
+console.log('toasts:', await page.locator('.toast').allTextContents());
+console.log('overflow desktop', JSON.stringify(await overflow(page)));
+console.log('logs', logs);
+await b.close();

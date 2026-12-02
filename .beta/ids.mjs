@@ -1,0 +1,15 @@
+import {launch,openApp} from './lib.mjs';
+import fs from 'node:fs';
+const src = fs.readdirSync('2.0/js').map(f=>fs.readFileSync('2.0/js/'+f,'utf8')).join('\n');
+const ids = new Set();
+for (const m of src.matchAll(/(?:getElementById|byId)\(\s*'([^']+)'/g)) ids.add(m[1]);
+for (const m of src.matchAll(/(?:byId|getElementById)\(\s*"([^"]+)"/g)) ids.add(m[1]);
+for (const m of src.matchAll(/\$\(\s*'#([A-Za-z0-9_-]+)'/g)) ids.add(m[1]);
+const b=await launch();
+const {page,logs}=await openApp(b,'pc');
+const present = await page.evaluate(()=>Array.from(document.querySelectorAll('[id]')).map(e=>e.id));
+const missing=[...ids].filter(id=>!present.includes(id)).sort();
+console.log('referenced ids:', ids.size, 'missing:', missing.length);
+console.log(missing.join('\n'));
+console.log('logs', logs);
+await b.close();
